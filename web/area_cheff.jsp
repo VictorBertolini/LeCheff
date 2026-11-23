@@ -67,7 +67,15 @@
         <button type="submit">Remover Prato</button>
     </form>
 
-    <h2>Pedidos dos clientes:</h2>
+    <jsp:include page="/components/upload_form.jsp">
+        <jsp:param name="contexto" value="cheff" />
+    </jsp:include>
+    <jsp:include page="/components/lista_arquivos.jsp">
+        <jsp:param name="contexto" value="cheff" />
+    </jsp:include>
+    <jsp:include page="/components/lista_arquivos.jsp">
+        <jsp:param name="contexto" value="cliente" />
+    </jsp:include>
 
     <jsp:include page="/components/footer.jsp" />
 
