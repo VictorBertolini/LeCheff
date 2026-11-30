@@ -3,43 +3,40 @@ package com.lecheff.dao;
 import com.lecheff.models.Prato;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PratoDAO extends BaseDAO {
 
     public boolean inserirPrato(Prato prato){
         try (Connection conn = getConnection()) {
-            System.out.println("Conexão com o banco de dados estabelecida com sucesso!\n");
 
             // CADASTRAR
             System.out.println("--- INSERINDO PRATO ---");
 
-            // Cadastrar Prato
-            String insertPrato = "INSERT INTO Prato (nome, descricao, categoria) VALUES (?, ?, ?)";
+            String insertPrato = "INSERT INTO Prato (nome, descricao, categoria, imagem) VALUES (?, ?, ?, ?)";
             try (PreparedStatement stmt = conn.prepareStatement(insertPrato)) {
                 stmt.setString(1, prato.getNome());
                 stmt.setString(2, prato.getDescricao());
                 stmt.setString(3, prato.getCategoria());
+                stmt.setString(4, prato.getImagem());
                 stmt.execute();
             }
-
-            System.out.println("Dados cadastrados com sucesso!\n");
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
             return false;
         }
     }
 
+    // ALTERAR (a imagem não muda)
     public boolean atualizarPrato(Prato prato){
         try (Connection conn = getConnection()) {
 
-            // ALTERAR
             System.out.println("--- ALTERANDO PRATO ---");
 
             String updatePrato = "UPDATE Prato SET nome = ?, descricao = ?, categoria = ? WHERE id = ?";
@@ -48,15 +45,11 @@ public class PratoDAO extends BaseDAO {
                 stmt.setString(2, prato.getDescricao());
                 stmt.setString(3, prato.getCategoria());
                 stmt.setInt(4, prato.getId());
-
-                int linhas = stmt.executeUpdate();
-                if(linhas > 0){return true;}
-                return false;
+                return stmt.executeUpdate() > 0;
             }
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
             return false;
         }
     }
@@ -64,45 +57,82 @@ public class PratoDAO extends BaseDAO {
     public Prato buscarPrato(int id){
         try (Connection conn = getConnection()) {
 
-            // CONSULTAR
+            // CONSULTAR UM
             System.out.println("--- CONSULTANDO PRATO ---");
 
-            String selectPrato = "SELECT id, nome, descricao, categoria FROM Prato WHERE id = ?";
+            String selectPrato = "SELECT id, nome, descricao, categoria, imagem FROM Prato WHERE id = ?";
             try (PreparedStatement stmt = conn.prepareStatement(selectPrato)) {
                 stmt.setInt(1, id);
 
                 ResultSet rs = stmt.executeQuery();
                 if (rs.next()) {
-                    return new Prato(rs.getInt("id"), rs.getString("nome"), rs.getString("descricao"), rs.getString("categoria"));
+                    return new Prato(rs.getInt("id"), rs.getString("nome"), rs.getString("descricao"),
+                            rs.getString("categoria"), rs.getString("imagem"));
                 }
             }
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
         }
         // não encontrou ou deu erro
         return null;
     }
 
+    // CONSULTAR TODOS (usado na área do cheff e, depois, na tela de pedido)
+    public List<Prato> listarPratos(){
+        List<Prato> pratos = new ArrayList<>();
+
+        try (Connection conn = getConnection()) {
+            System.out.println("--- LISTANDO PRATOS ---");
+
+            String selectPratos = "SELECT id, nome, descricao, categoria, imagem FROM Prato ORDER BY categoria, nome";
+            try (PreparedStatement stmt = conn.prepareStatement(selectPratos)) {
+                ResultSet rs = stmt.executeQuery();
+
+                while (rs.next()) {
+                    pratos.add(new Prato(rs.getInt("id"), rs.getString("nome"), rs.getString("descricao"),
+                            rs.getString("categoria"), rs.getString("imagem")));
+                }
+            }
+
+        } catch (SQLException e) {
+            mostrarErro(e);
+        }
+        // se der erro, volta a lista vazia
+        return pratos;
+    }
+
+    // REMOVER UM (sai também dos pedidos pelo ON DELETE CASCADE)
     public boolean removerPrato(int id){
         try (Connection conn = getConnection()) {
 
-            // REMOVER
             System.out.println("--- REMOVENDO PRATO ---");
 
             String deletePrato = "DELETE FROM Prato WHERE id = ?";
             try (PreparedStatement stmt = conn.prepareStatement(deletePrato)) {
                 stmt.setInt(1, id);
-
-                int linhas = stmt.executeUpdate();
-                if(linhas > 0){return true;}
-                return false;
+                return stmt.executeUpdate() > 0;
             }
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
+            return false;
+        }
+    }
+
+    // REMOVER TODOS
+    public boolean removerTodosPratos(){
+        try (Connection conn = getConnection()) {
+
+            System.out.println("--- REMOVENDO TODOS OS PRATOS ---");
+
+            String deletePratos = "DELETE FROM Prato";
+            try (PreparedStatement stmt = conn.prepareStatement(deletePratos)) {
+                return stmt.executeUpdate() > 0;
+            }
+
+        } catch (SQLException e) {
+            mostrarErro(e);
             return false;
         }
     }

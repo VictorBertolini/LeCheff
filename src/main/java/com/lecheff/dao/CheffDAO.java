@@ -6,59 +6,11 @@ import java.sql.*;
 
 public class CheffDAO extends BaseDAO {
 
-    public boolean inserirChef(Cheff cheff){
-        try (Connection conn = getConnection()) {
-            System.out.println("Conexão com o banco de dados estabelecida com sucesso!\n");
-
-            // CADASTRAR-
-            System.out.println("--- INSERINDO CHEF ---");
-
-            // Cadastrar Cheff
-            String insertCheff = "INSERT INTO Cheff (email, senha) VALUES (?, ?)";
-            try (PreparedStatement stmt = conn.prepareStatement(insertCheff)) {
-                stmt.setString(1, cheff.getEmail());
-                stmt.setString(2, cheff.getSenha());
-                stmt.execute();
-            }
-
-            System.out.println("Dados cadastrados com sucesso!\n");
-            return true;
-
-        } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public boolean atualizarChef(Cheff cheff){
-        try (Connection conn = getConnection()) {
-
-            // ALTERAR (o email é a chave, então só a senha muda)
-            System.out.println("--- ALTERANDO CHEF ---");
-
-            String updateCheff = "UPDATE Cheff SET senha = ? WHERE email = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(updateCheff)) {
-                stmt.setString(1, cheff.getSenha());
-                stmt.setString(2, cheff.getEmail());
-
-                int linhas = stmt.executeUpdate();
-                if(linhas > 0){return true;}
-                return false;
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public Cheff buscarChef(String email){
+    public Cheff buscarCheff(String email){
         try (Connection conn = getConnection()) {
 
             // CONSULTAR
-            System.out.println("--- CONSULTANDO CHEF ---");
+            System.out.println("--- CONSULTANDO CHEFF ---");
 
             String selectCheff = "SELECT email, senha FROM Cheff WHERE email = ?";
             try (PreparedStatement stmt = conn.prepareStatement(selectCheff)) {
@@ -71,32 +23,9 @@ public class CheffDAO extends BaseDAO {
             }
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
         }
         // não encontrou ou deu erro
         return null;
-    }
-
-    public boolean removerChef(String email){
-        try (Connection conn = getConnection()) {
-
-            // REMOVER
-            System.out.println("--- REMOVENDO CHEF ---");
-
-            String deleteCheff = "DELETE FROM Cheff WHERE email = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(deleteCheff)) {
-                stmt.setString(1, email);
-
-                int linhas = stmt.executeUpdate();
-                if(linhas > 0){return true;}
-                return false;
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
     }
 }

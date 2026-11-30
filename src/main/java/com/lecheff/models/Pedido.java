@@ -3,22 +3,27 @@ package com.lecheff.models;
 public class Pedido {
 
     private int id;
-    private String nomeCliente;
+    private String nomeCliente;       // preenchido pelo PedidoDAO
+    private String telefoneCliente;
+    private String clienteEmail;
     private String endereco;
     private int qntPessoas;
-    private String observacoes;
     private String dataHora;
+    private String observacoes;
     private String status;
+    private String imagemCozinha;   // nome do arquivo em uploads/cozinhas
+    private String pratos;          // nomes dos pratos do pedido, preenchido pelo PedidoDAO
 
-    public Pedido(int id, String nomeCliente, String endereco, int qntPessoas,
-                  String observacoes, String dataHora, String status) {
+    public Pedido(int id, String clienteEmail, String endereco, int qntPessoas,
+                  String dataHora, String observacoes, String status, String imagemCozinha) {
         this.id = id;
-        this.nomeCliente = nomeCliente;
+        this.clienteEmail = clienteEmail;
         this.endereco = endereco;
         this.qntPessoas = qntPessoas;
-        this.observacoes = observacoes;
         this.dataHora = dataHora;
+        this.observacoes = observacoes;
         this.status = status;
+        this.imagemCozinha = imagemCozinha;
     }
 
     public int getId() {
@@ -37,6 +42,22 @@ public class Pedido {
         this.nomeCliente = nomeCliente;
     }
 
+    public String getTelefoneCliente() {
+        return telefoneCliente;
+    }
+
+    public void setTelefoneCliente(String telefoneCliente) {
+        this.telefoneCliente = telefoneCliente;
+    }
+
+    public String getClienteEmail() {
+        return clienteEmail;
+    }
+
+    public void setClienteEmail(String clienteEmail) {
+        this.clienteEmail = clienteEmail;
+    }
+
     public String getEndereco() {
         return endereco;
     }
@@ -53,14 +74,6 @@ public class Pedido {
         this.qntPessoas = qntPessoas;
     }
 
-    public String getObservacoes() {
-        return observacoes;
-    }
-
-    public void setObservacoes(String observacoes) {
-        this.observacoes = observacoes;
-    }
-
     public String getDataHora() {
         return dataHora;
     }
@@ -69,11 +82,35 @@ public class Pedido {
         this.dataHora = dataHora;
     }
 
+    public String getObservacoes() {
+        return observacoes;
+    }
+
+    public void setObservacoes(String observacoes) {
+        this.observacoes = observacoes;
+    }
+
     public String getStatus() {
         return status;
     }
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getImagemCozinha() {
+        return imagemCozinha;
+    }
+
+    public void setImagemCozinha(String imagemCozinha) {
+        this.imagemCozinha = imagemCozinha;
+    }
+
+    public String getPratos() {
+        return pratos;
+    }
+
+    public void setPratos(String pratos) {
+        this.pratos = pratos;
     }
 }

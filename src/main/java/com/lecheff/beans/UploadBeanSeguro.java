@@ -9,9 +9,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 import java.util.StringTokenizer;
 import java.util.UUID;
 
@@ -19,90 +16,68 @@ public class UploadBeanSeguro {
 
     private static final long MB = 1024L * 1024L;
 
-    private String diretorio;
-    private String contextoUsuario; // "cliente" ou "cheff"
-    private int size;               // tamanho máximo em MB
-    private String extensoesPermitidas;
+    private String subpasta;                              // "pratos" ou "cozinhas"
+    private int size = 5;                                 // tamanho máximo em MB
+    private String extensoesPermitidas = "png, jpg, jpeg";
     private String erro = null;
-    private List<String> filenames = new ArrayList<>();
-    private List<String> savedFilenames = new ArrayList<>();
+    private String nomeSalvo = null;                      // nome que vai para o banco
 
-    public String getDiretorio() { return diretorio; }
-    public void setDiretorio(String diretorio) { this.diretorio = diretorio; }
-
-    public String getContextoUsuario() { return contextoUsuario; }
-    public void setContextoUsuario(String contextoUsuario) { this.contextoUsuario = contextoUsuario; }
-
-    public int getSize() { return size; }
-    public void setSize(int size) { this.size = size; }
-
-    public String getExtensoesPermitidas() { return extensoesPermitidas; }
-    public void setExtensoesPermitidas(String extensoesPermitidas) { this.extensoesPermitidas = extensoesPermitidas; }
-
+    public void setSubpasta(String subpasta) { this.subpasta = subpasta; }
     public String getErro() { return erro; }
-    public void setErro(String erro) { this.erro = erro; }
+    public String getNomeSalvo() { return nomeSalvo; }
 
-    public List<String> getFilenames() { return filenames; }
-    public List<String> getSavedFilenames() { return savedFilenames; }
-
-    public boolean doFilePost(HttpServletRequest request, ServletContext context) {
-        filenames.clear();
-        savedFilenames.clear();
-        erro = null;
-
-        if (request.getContentType() == null) return false;
-        if (!request.getContentType().toLowerCase().startsWith("multipart/form-data")) {
-            setErro("Seu formulário não envia arquivos.");
-            return false;
+    // Pasta "uploads/<subpasta>" na RAIZ DO PROJETO (a mesma que vai para o git).
+    // O Tomcat roda a partir de out/artifacts/LeCheff_war_exploded,
+    // então subimos 3 pastas para chegar na raiz do projeto.
+    public static File getPasta(ServletContext context, String subpasta) {
+        File raiz = new File(context.getRealPath("/")).getParentFile().getParentFile().getParentFile();
+        File pasta = new File(raiz, "uploads" + File.separator + subpasta);
+        if (!pasta.exists()) {
+            pasta.mkdirs();
         }
+        System.out.println("Pasta de uploads: " + pasta.getAbsolutePath());
+        return pasta;
+    }
+
+    // Salva a imagem enviada no campo "imagem" do formulário
+    public boolean doFilePost(HttpServletRequest request, ServletContext context) {
+        erro = null;
+        nomeSalvo = null;
 
         try {
-            String pastaContexto = getDiretorio() + File.separator + getContextoUsuario();
-            String path = context.getRealPath(pastaContexto);
-            File dir = new File(path);
-            if (!dir.exists()) {
-                dir.mkdirs();
-            }
+            Part part = request.getPart("imagem");
 
-            Collection<Part> parts = request.getParts();
-            int arquivosValidos = 0;
-
-            for (Part part : parts) {
-                if (part.getSubmittedFileName() != null && !part.getSubmittedFileName().isEmpty()) {
-                    String nomeOriginal = Paths.get(part.getSubmittedFileName()).getFileName().toString();
-
-                    if (part.getSize() > (getSize() * MB)) {
-                        setErro("Tamanho excedido no arquivo: " + nomeOriginal + " (Máx: " + getSize() + "MB)");
-                        return false;
-                    }
-
-                    if (!isPermission(nomeOriginal)) {
-                        setErro("Extensão não permitida no arquivo: " + nomeOriginal + ". Permitidos: " + extensoesPermitidas);
-                        return false;
-                    }
-
-                    String nomeSalvo = UUID.randomUUID().toString().substring(0, 8) + "_" + nomeOriginal;
-                    File destino = new File(dir, nomeSalvo);
-
-                    try (InputStream input = part.getInputStream()) {
-                        Files.copy(input, destino.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                    }
-
-                    filenames.add(nomeOriginal);
-                    savedFilenames.add(nomeSalvo);
-                    arquivosValidos++;
-                }
-            }
-
-            if (arquivosValidos < 2) {
-                setErro("É obrigatório selecionar e enviar 2 arquivos.");
+            if (part == null || part.getSubmittedFileName() == null || part.getSubmittedFileName().isEmpty()) {
+                erro = "Selecione uma imagem.";
                 return false;
             }
 
+            String nomeOriginal = Paths.get(part.getSubmittedFileName()).getFileName().toString();
+
+            if (part.getSize() > (size * MB)) {
+                erro = "Imagem muito grande: " + nomeOriginal + " (Máx: " + size + "MB)";
+                return false;
+            }
+
+            if (!isPermission(nomeOriginal)) {
+                erro = "Extensão não permitida: " + nomeOriginal + ". Permitidos: " + extensoesPermitidas;
+                return false;
+            }
+
+            // nome aleatório + extensão original (ex.: "a1b2c3d4.png"): sem espaços nem acentos
+            String extensao = nomeOriginal.substring(nomeOriginal.lastIndexOf("."));
+            String nome = UUID.randomUUID().toString().substring(0, 8) + extensao;
+            File destino = new File(getPasta(context, subpasta), nome);
+
+            try (InputStream input = part.getInputStream()) {
+                Files.copy(input, destino.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            nomeSalvo = nome;
             return true;
 
         } catch (Exception e) {
-            setErro("Uma exceção ocorreu: " + e.getMessage());
+            erro = "Uma exceção ocorreu: " + e.getMessage();
             e.printStackTrace();
             return false;
         }
@@ -118,15 +93,5 @@ public class UploadBeanSeguro {
             }
         }
         return false;
-    }
-
-    public File[] listarArquivosDoContexto(ServletContext context) {
-        String pastaContexto = getDiretorio() + File.separator + getContextoUsuario();
-        String path = context.getRealPath(pastaContexto);
-        if (path == null) return new File[0];
-        File dir = new File(path);
-        if (!dir.exists() || !dir.isDirectory()) return new File[0];
-        File[] files = dir.listFiles();
-        return (files != null) ? files : new File[0];
     }
 }

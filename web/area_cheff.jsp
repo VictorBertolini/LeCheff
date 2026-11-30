@@ -1,4 +1,13 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List" %>
+<%@ page import="com.lecheff.models.Pedido" %>
+
+<%-- Só o cheff logado pode ver esta página --%>
+<% if (!"cheff".equals(session.getAttribute("tipo"))) {
+       response.sendRedirect("login.jsp");
+       return;
+   } %>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -12,70 +21,69 @@
 
     <h1 id="lecheff__h1">Ambiente do Cheff</h1>
 
-    <h2>Cadastro de Pratos</h2>
-    <form id="cadastroPrato" action="pratos" method="post" style="background-color: darkgrey; border: 2px solid black">
-        <label for="nomePrato">Nome:</label>
-        <input type="text" name="nomePrato" id="nomePrato" placeholder="Informe o nome" required autofocus>
-        <br>
-        <label for="descricaoPrato">Descrição:</label>
-        <input type="text" name="descricaoPrato" id="descricaoPrato" placeholder="Descreva o prato" required>
-        <br>
-        <label for="categoriaPrato">Selecione a categoria:</label>
-        <select id="categoriaPrato" name="categoriaPrato">
-            <option value="entrada">Entrada</option>
-            <option value="principal">Prato Principal</option>
-            <option value="sobremesa">Sobremesa</option>
-        </select>
-        <br>
-        <button type="submit">Cadastrar Prato</button>
-    </form>
+    <%-- listas que o AreaCheffServlet mandou (se abriram a JSP direto, ficam vazias) --%>
+    <% List<Pedido> proximos = (List<Pedido>) request.getAttribute("proximos");
+       if (proximos == null) proximos = new java.util.ArrayList<>();
+       List<Pedido> pendentes = (List<Pedido>) request.getAttribute("pendentes");
+       if (pendentes == null) pendentes = new java.util.ArrayList<>();
+       List<Pedido> realizados = (List<Pedido>) request.getAttribute("realizados");
+       if (realizados == null) realizados = new java.util.ArrayList<>(); %>
 
-    <h2>Consulta de Pratos</h2>
-    <form id="consultaPrato" action="pratos" method="get" style="background-color: darkgrey; border: 2px solid black">
-        <label for="consultaId">Id:</label>
-        <input type="number" name="id" id="consultaId" placeholder="Informe o id" required>
-        <br>
-        <button type="submit">Consultar Prato</button>
-    </form>
+    <section class="lecheff__section">
+        <a href="gerenciar_pratos" class="lecheff__button">Gerenciar Pratos</a>
+    </section>
 
-    <h2>Altera Prato</h2>
-    <form id="alteraPrato" action="pratos" onsubmit="enviar('PUT', this); return false;" style="background-color: darkgrey; border: 2px solid black">
-        <label for="alteraId">Id:</label>
-        <input type="number" name="id" id="alteraId" placeholder="Informe o id" required>
-        <br>
-        <label for="alteraNomePrato">Nome:</label>
-        <input type="text" name="nomePrato" id="alteraNomePrato" placeholder="Informe o nome" required>
-        <br>
-        <label for="alteraDescricaoPrato">Descrição:</label>
-        <input type="text" name="descricaoPrato" id="alteraDescricaoPrato" placeholder="Descreva o prato" required>
-        <br>
-        <label for="alteraCategoriaPrato">Selecione a categoria:</label>
-        <select id="alteraCategoriaPrato" name="categoriaPrato">
-            <option value="entrada">Entrada</option>
-            <option value="principal">Prato Principal</option>
-            <option value="sobremesa">Sobremesa</option>
-        </select>
-        <br>
-        <button type="submit">Alterar Prato</button>
-    </form>
+    <section id="lecheff__form-section">
+        <fieldset class="lecheff__fieldset">
+            <legend>Alterar Status do Pedido</legend>
+            <form class="lecheff__form" action="pedidos" onsubmit="enviar('PUT', this); return false;">
+                <label for="statusId">Nº do pedido:</label>
+                <input type="number" name="id" id="statusId" placeholder="Informe o número" required>
 
-    <h2>Remove Prato</h2>
-    <form id="removePrato" action="pratos" onsubmit="enviar('DELETE', this); return false;" style="background-color: darkgrey; border: 2px solid black">
-        <label for="removeId">Id:</label>
-        <input type="number" name="id" id="removeId" placeholder="Informe o id" required>
-        <br>
-        <button type="submit">Remover Prato</button>
-    </form>
+                <label for="novoStatus">Novo status:</label>
+                <select name="status" id="novoStatus">
+                    <option value="Pendente">Pendente</option>
+                    <option value="Confirmado">Confirmado</option>
+                    <option value="Realizado">Realizado</option>
+                </select>
 
-    <jsp:include page="/components/upload_form.jsp">
-        <jsp:param name="contexto" value="cheff" />
-    </jsp:include>
-    <jsp:include page="/components/lista_arquivos.jsp">
-        <jsp:param name="contexto" value="cheff" />
-    </jsp:include>
-    <jsp:include page="/components/lista_arquivos.jsp">
-        <jsp:param name="contexto" value="cliente" />
-    </jsp:include>
+                <button type="submit">Alterar Status</button>
+            </form>
+        </fieldset>
+    </section>
+
+    <h2 class="lecheff__h2">Próximos Pedidos</h2>
+    <section class="lecheff__cards">
+        <% for (Pedido pedido : proximos) {
+               request.setAttribute("pedido", pedido); %>
+            <jsp:include page="/components/cartao_pedido.jsp" />
+        <% } %>
+    </section>
+    <% if (proximos.isEmpty()) { %>
+        <p class="lecheff__vazio">Nenhum pedido confirmado para os próximos dias.</p>
+    <% } %>
+
+    <h2 class="lecheff__h2">Pendentes</h2>
+    <section class="lecheff__cards">
+        <% for (Pedido pedido : pendentes) {
+               request.setAttribute("pedido", pedido); %>
+            <jsp:include page="/components/cartao_pedido.jsp" />
+        <% } %>
+    </section>
+    <% if (pendentes.isEmpty()) { %>
+        <p class="lecheff__vazio">Nenhum pedido aguardando confirmação.</p>
+    <% } %>
+
+    <h2 class="lecheff__h2">Realizados</h2>
+    <section class="lecheff__cards">
+        <% for (Pedido pedido : realizados) {
+               request.setAttribute("pedido", pedido); %>
+            <jsp:include page="/components/cartao_pedido.jsp" />
+        <% } %>
+    </section>
+    <% if (realizados.isEmpty()) { %>
+        <p class="lecheff__vazio">Nenhum pedido realizado ainda.</p>
+    <% } %>
 
     <jsp:include page="/components/footer.jsp" />
 

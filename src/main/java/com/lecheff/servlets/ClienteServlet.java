@@ -42,113 +42,36 @@ public class ClienteServlet extends HttpServlet {
         String senha = req.getParameter("senha");
         String telefone = req.getParameter("telefone");
 
-        String resultado;
+        Cliente cliente = new Cliente(nome, idade, email, senha, telefone);
 
-        // email já cadastrado: avisa que o usuário deve fazer login
         if (clienteDAO.buscarCliente(email) != null) {
-            resultado = "email_cadastrado";
-        } else {
-            Cliente cliente = new Cliente(nome, idade, email, senha, telefone);
+            // email já cadastrado: avisa que deve fazer login
+            req.getRequestDispatcher("erro/email_cadastrado.jsp").forward(req, resp);
 
-            if (clienteDAO.inserirCliente(cliente))
-                resultado = "login_cliente";
-            else
-                resultado = "erro";
-        }
-
-        // guarda quem está logado
-        if (resultado.equals("login_cliente")) {
+        } else if (clienteDAO.inserirCliente(cliente)) {
+            // cadastrou: já deixa logado e vai para a área do cliente
             req.getSession().setAttribute("email", email);
-        }
+            req.getSession().setAttribute("tipo", "cliente");
+            req.getRequestDispatcher("area_cliente").forward(req, resp);
 
-        // a página de destino é escolhida no fluxo_login_cadastro.jsp com <jsp:forward>
-        req.setAttribute("resultado", resultado);
-        req.getRequestDispatcher("fluxo_login_cadastro.jsp").forward(req, resp);
-    }
-
-    // CONSULTAR
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
-        String email = req.getParameter("email");
-
-        Cliente cliente = clienteDAO.buscarCliente(email);
-
-        if (cliente != null) {
-            // manda o cliente encontrado para a JSP mostrar
-            req.setAttribute("cliente", cliente);
-//            req.getRequestDispatcher("consulta_cliente.jsp").forward(req, resp);
         } else {
-            req.getRequestDispatcher("erro/cliente_nao_encontrado.jsp").forward(req, resp);
+            // erro no banco
+            req.getRequestDispatcher("erro/erro_cadastro.jsp").forward(req, resp);
         }
     }
 
-    // ALTERAR
-    @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String mensagem;
-        try {
-            int id = Integer.parseInt(req.getParameter("id"));
-            String nome = req.getParameter("nome");
-            int idade = Integer.parseInt(req.getParameter("idade"));
-            String email = req.getParameter("email");
-            String senha = req.getParameter("senha");
-            String telefone = req.getParameter("telefone");
-
-            Cliente cliente = new Cliente(id, nome, idade, email, senha, telefone);
-
-            if(clienteDAO.atualizarCliente(cliente))
-                mensagem = "Cliente Alterado!";
-            else
-                mensagem = "Cliente não encontrado.";
-
-        } catch (NumberFormatException e) {
-            mensagem = "Id ou idade inválidos.";
-        }
-
+    // Monta a página de resposta (igual nos 3 métodos, só muda título e corpo)
+    private void enviarPagina(HttpServletResponse resp, String titulo, String corpo) throws IOException {
         String html =
                 "<html>\n" +
-                "<head>\n" +
-                "  <meta charset=\"UTF-8\">\n" +
-                "  <title>Alteração de Cliente</title>\n" +
-                "</head>\n" +
-                "<body>\n" +
-                "  <h1>" + mensagem + "</h1>\n" +
-                "  <a href=\"cliente.html\">Voltar</a>\n" +
-                "</body>\n" +
-                "</html>";
-
-        resp.setContentType("text/html");
-        PrintWriter out = resp.getWriter();
-        out.print(html);
-        out.close();
-    }
-
-    // REMOVER
-    @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String mensagem;
-        try {
-            int id = Integer.parseInt(req.getParameter("id"));
-
-            if(clienteDAO.removerCliente(id))
-                mensagem = "Cliente Removido!";
-            else
-                mensagem = "Cliente não encontrado.";
-
-        } catch (NumberFormatException e) {
-            mensagem = "Id inválido.";
-        }
-
-        String html =
-                "<html>\n" +
-                "<head>\n" +
-                "  <meta charset=\"UTF-8\">\n" +
-                "  <title>Remoção de Cliente</title>\n" +
-                "</head>\n" +
-                "<body>\n" +
-                "  <h1>" + mensagem + "</h1>\n" +
-                "  <a href=\"cliente.html\">Voltar</a>\n" +
-                "</body>\n" +
+                    "<head>\n" +
+                    "  <meta charset=\"UTF-8\">\n" +
+                    "  <title>" + titulo + "</title>\n" +
+                    "</head>\n" +
+                    "<body>\n" +
+                    corpo +
+                    "  <a href=\"index.jsp\">Voltar</a>\n" +
+                    "</body>\n" +
                 "</html>";
 
         resp.setContentType("text/html");
