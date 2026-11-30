@@ -22,10 +22,11 @@ CREATE TABLE Endereco (
 );
 
 CREATE TABLE Prato (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    descricao TEXT NOT NULL,
-    categoria VARCHAR(50) NOT NULL
+   id INT AUTO_INCREMENT PRIMARY KEY,
+   nome VARCHAR(100) NOT NULL,
+   descricao TEXT NOT NULL,
+   categoria VARCHAR(50) NOT NULL,
+   imagem VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE Cheff (
@@ -41,6 +42,7 @@ CREATE TABLE Pedido (
     observacoes TEXT,
     data_hora DATETIME NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'Pendente',
+    imagem_cozinha VARCHAR(255) NOT NULL,
     FOREIGN KEY (cliente_id) REFERENCES Cliente(id) ON DELETE CASCADE,
     FOREIGN KEY (endereco_id) REFERENCES Endereco(id)
 );
@@ -50,5 +52,5 @@ CREATE TABLE PedidoPrato (
     prato_id INT NOT NULL,
     PRIMARY KEY (pedido_id, prato_id),
     FOREIGN KEY (pedido_id) REFERENCES Pedido(id) ON DELETE CASCADE,
-    FOREIGN KEY (prato_id) REFERENCES Prato(id)
+    FOREIGN KEY (prato_id) REFERENCES Prato(id) ON DELETE CASCADE
 );
