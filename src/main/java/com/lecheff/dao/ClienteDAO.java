@@ -35,20 +35,17 @@ public class ClienteDAO extends BaseDAO {
     public boolean atualizarCliente(Cliente cliente){
         try (Connection conn = getConnection()) {
 
-            // ALTERAR
+            // ALTERAR (o email identifica o cliente, então ele não muda)
             System.out.println("--- ALTERANDO CLIENTE ---");
 
-            String updateCliente = "UPDATE Cliente SET nome = ?, idade = ?, email = ?, senha = ?, telefone = ? WHERE id = ?";
+            String updateCliente = "UPDATE Cliente SET nome = ?, idade = ?, senha = ?, telefone = ? WHERE email = ?";
             try (PreparedStatement stmt = conn.prepareStatement(updateCliente)) {
                 stmt.setString(1, cliente.getNome());
                 stmt.setInt(2, cliente.getIdade());
-                stmt.setString(3, cliente.getEmail());
-                stmt.setString(4, cliente.getSenha());
-                stmt.setString(5, cliente.getTelefone());
-                stmt.setInt(6, cliente.getId());
-
-                int linhas = stmt.executeUpdate();
-                return linhas > 0;
+                stmt.setString(3, cliente.getSenha());
+                stmt.setString(4, cliente.getTelefone());
+                stmt.setString(5, cliente.getEmail());
+                return stmt.executeUpdate() > 0;
             }
 
         } catch (SQLException e) {
@@ -69,7 +66,6 @@ public class ClienteDAO extends BaseDAO {
 
                 ResultSet rs = stmt.executeQuery();
                 if (rs.next()) {
-                    // getObject devolve null quando a idade está vazia no banco (getInt devolveria 0)
                     return new Cliente(rs.getInt("id"), rs.getString("nome"), rs.getInt("idade"),
                             rs.getString("email"), rs.getString("senha"), rs.getString("telefone"));
                 }
@@ -82,18 +78,16 @@ public class ClienteDAO extends BaseDAO {
         return null;
     }
 
-    public boolean removerCliente(int id){
+    public boolean removerCliente(String email){
         try (Connection conn = getConnection()) {
 
-            // REMOVER
+            // REMOVER (os pedidos dele saem juntos pelo ON DELETE CASCADE)
             System.out.println("--- REMOVENDO CLIENTE ---");
 
-            String deleteCliente = "DELETE FROM Cliente WHERE id = ?";
+            String deleteCliente = "DELETE FROM Cliente WHERE email = ?";
             try (PreparedStatement stmt = conn.prepareStatement(deleteCliente)) {
-                stmt.setInt(1, id);
-
-                int linhas = stmt.executeUpdate();
-                return linhas > 0;
+                stmt.setString(1, email);
+                return stmt.executeUpdate() > 0;
             }
 
         } catch (SQLException e) {

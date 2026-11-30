@@ -68,18 +68,23 @@ public class ClienteServlet extends HttpServlet {
 
     // CONSULTAR
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String email = req.getParameter("email");
-
         Cliente cliente = clienteDAO.buscarCliente(email);
 
+        String corpo;
         if (cliente != null) {
-            // manda o cliente encontrado para a JSP mostrar
-            req.setAttribute("cliente", cliente);
-//            req.getRequestDispatcher("consulta_cliente.jsp").forward(req, resp);
+            corpo = "  <h1>Cliente encontrado</h1>\n" +
+                    "  <p>Nome: " + cliente.getNome() + "</p>\n" +
+                    "  <p>Idade: " + cliente.getIdade() + "</p>\n" +
+                    "  <p>Email: " + cliente.getEmail() + "</p>\n" +
+                    "  <p>Senha: " + cliente.getSenha() + "</p>\n" +
+                    "  <p>Telefone: " + cliente.getTelefone() + "</p>\n";
         } else {
-            req.getRequestDispatcher("erro/cliente_nao_encontrado.jsp").forward(req, resp);
+            corpo = "  <h1>Cliente não encontrado.</h1>\n";
         }
+
+        enviarPagina(resp, "Consulta de Cliente", corpo);
     }
 
     // ALTERAR
@@ -87,68 +92,52 @@ public class ClienteServlet extends HttpServlet {
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String mensagem;
         try {
-            int id = Integer.parseInt(req.getParameter("id"));
             String nome = req.getParameter("nome");
             int idade = Integer.parseInt(req.getParameter("idade"));
             String email = req.getParameter("email");
             String senha = req.getParameter("senha");
             String telefone = req.getParameter("telefone");
 
-            Cliente cliente = new Cliente(id, nome, idade, email, senha, telefone);
+            Cliente cliente = new Cliente(nome, idade, email, senha, telefone);
 
-            if(clienteDAO.atualizarCliente(cliente))
+            if (clienteDAO.atualizarCliente(cliente))
                 mensagem = "Cliente Alterado!";
             else
                 mensagem = "Cliente não encontrado.";
 
         } catch (NumberFormatException e) {
-            mensagem = "Id ou idade inválidos.";
+            mensagem = "Idade inválida.";
         }
 
-        String html =
-                "<html>\n" +
-                "<head>\n" +
-                "  <meta charset=\"UTF-8\">\n" +
-                "  <title>Alteração de Cliente</title>\n" +
-                "</head>\n" +
-                "<body>\n" +
-                "  <h1>" + mensagem + "</h1>\n" +
-                "  <a href=\"cliente.html\">Voltar</a>\n" +
-                "</body>\n" +
-                "</html>";
-
-        resp.setContentType("text/html");
-        PrintWriter out = resp.getWriter();
-        out.print(html);
-        out.close();
+        enviarPagina(resp, "Alteração de Cliente", "  <h1>" + mensagem + "</h1>\n");
     }
 
     // REMOVER
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String email = req.getParameter("email");
+
         String mensagem;
-        try {
-            int id = Integer.parseInt(req.getParameter("id"));
+        if (clienteDAO.removerCliente(email))
+            mensagem = "Cliente Removido!";
+        else
+            mensagem = "Cliente não encontrado.";
 
-            if(clienteDAO.removerCliente(id))
-                mensagem = "Cliente Removido!";
-            else
-                mensagem = "Cliente não encontrado.";
+        enviarPagina(resp, "Remoção de Cliente", "  <h1>" + mensagem + "</h1>\n");
+    }
 
-        } catch (NumberFormatException e) {
-            mensagem = "Id inválido.";
-        }
-
+    // Monta a página de resposta (igual nos 3 métodos, só muda título e corpo)
+    private void enviarPagina(HttpServletResponse resp, String titulo, String corpo) throws IOException {
         String html =
                 "<html>\n" +
-                "<head>\n" +
-                "  <meta charset=\"UTF-8\">\n" +
-                "  <title>Remoção de Cliente</title>\n" +
-                "</head>\n" +
-                "<body>\n" +
-                "  <h1>" + mensagem + "</h1>\n" +
-                "  <a href=\"cliente.html\">Voltar</a>\n" +
-                "</body>\n" +
+                    "<head>\n" +
+                    "  <meta charset=\"UTF-8\">\n" +
+                    "  <title>" + titulo + "</title>\n" +
+                    "</head>\n" +
+                    "<body>\n" +
+                    corpo +
+                    "  <a href=\"index.jsp\">Voltar</a>\n" +
+                    "</body>\n" +
                 "</html>";
 
         resp.setContentType("text/html");
