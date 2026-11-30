@@ -32,28 +32,6 @@ public class ClienteDAO extends BaseDAO {
         }
     }
 
-    public boolean atualizarCliente(Cliente cliente){
-        try (Connection conn = getConnection()) {
-
-            // ALTERAR (o email identifica o cliente, então ele não muda)
-            System.out.println("--- ALTERANDO CLIENTE ---");
-
-            String updateCliente = "UPDATE Cliente SET nome = ?, idade = ?, senha = ?, telefone = ? WHERE email = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(updateCliente)) {
-                stmt.setString(1, cliente.getNome());
-                stmt.setInt(2, cliente.getIdade());
-                stmt.setString(3, cliente.getSenha());
-                stmt.setString(4, cliente.getTelefone());
-                stmt.setString(5, cliente.getEmail());
-                return stmt.executeUpdate() > 0;
-            }
-
-        } catch (SQLException e) {
-            mostrarErro(e);
-            return false;
-        }
-    }
-
     public Cliente buscarCliente(String email){
         try (Connection conn = getConnection()) {
 
@@ -76,24 +54,6 @@ public class ClienteDAO extends BaseDAO {
         }
         // não encontrou ou deu erro
         return null;
-    }
-
-    public boolean removerCliente(String email){
-        try (Connection conn = getConnection()) {
-
-            // REMOVER (os pedidos dele saem juntos pelo ON DELETE CASCADE)
-            System.out.println("--- REMOVENDO CLIENTE ---");
-
-            String deleteCliente = "DELETE FROM Cliente WHERE email = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(deleteCliente)) {
-                stmt.setString(1, email);
-                return stmt.executeUpdate() > 0;
-            }
-
-        } catch (SQLException e) {
-            mostrarErro(e);
-            return false;
-        }
     }
 
 }

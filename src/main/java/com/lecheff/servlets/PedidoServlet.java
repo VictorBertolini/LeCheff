@@ -27,7 +27,7 @@ public class PedidoServlet extends HttpServlet {
         System.out.println("PedidoServlet: init() - servlet iniciado");
     }
 
-    // CICLO DE VIDA 2 - service(): roda a cada requisição e encaminha para doGet, doPost, doPut ou doDelete
+    // CICLO DE VIDA 2 - service(): roda a cada requisição e encaminha para doPost ou doPut
     @Override
     protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         System.out.println("PedidoServlet: service() - requisição " + req.getMethod());
@@ -36,7 +36,7 @@ public class PedidoServlet extends HttpServlet {
         super.service(req, resp);
     }
 
-    // CADASTRAR
+    // CADASTRAR (feito pelo cliente)
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String mensagem;
@@ -44,25 +44,26 @@ public class PedidoServlet extends HttpServlet {
         // o pedido é de quem está logado
         String email = (String) req.getSession().getAttribute("email");
 
-        // 1º - salva a foto da cozinha
+        // salva a foto da cozinha em uploads/cozinhas
         UploadBeanSeguro upl = new UploadBeanSeguro();
         upl.setSubpasta("cozinhas");
 
         if (email == null) {
             mensagem = "Faça login novamente.";
+
         } else if (!upl.doFilePost(req, getServletContext())) {
             mensagem = upl.getErro();
+
         } else {
-            // 2º - grava o pedido
             // o campo de data manda "2026-12-20T19:30"; o banco espera "2026-12-20 19:30"
             String dataHora = req.getParameter("dataHora").replace("T", " ");
+            int qntPessoas = Integer.parseInt(req.getParameter("qntPessoas"));
 
-            Pedido pedido = new Pedido(0, email, req.getParameter("endereco"),
-                    Integer.parseInt(req.getParameter("qntPessoas")), dataHora,
+            Pedido pedido = new Pedido(0, email, req.getParameter("endereco"), qntPessoas, dataHora,
                     req.getParameter("observacoes"), "Pendente", upl.getNomeSalvo());
 
             if (pedidoDAO.inserirPedido(pedido)) {
-                // 3º - liga cada prato marcado ao pedido que acabou de ser criado
+                // liga cada prato marcado ao pedido que acabou de ser criado
                 int pedidoId = pedidoDAO.buscarUltimoId();
                 String[] pratosMarcados = req.getParameterValues("pratos");
 
@@ -77,75 +78,35 @@ public class PedidoServlet extends HttpServlet {
             }
         }
 
-        enviarPagina(resp, "Cadastro de Pedido", "  <h1>" + mensagem + "</h1>\n");
+        enviarPagina(resp, "Cadastro de Pedido", mensagem, "area_cliente");
     }
 
-    // CONSULTAR UM
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        int id = Integer.parseInt(req.getParameter("id"));
-        Pedido pedido = pedidoDAO.buscarPedido(id);
-
-        String corpo;
-        if (pedido != null) {
-            String linkCozinha = "arquivos?pasta=cozinhas&arquivo=" + pedido.getImagemCozinha();
-            corpo = "  <h1>Pedido encontrado</h1>\n" +
-                    "  <p>Nº: " + pedido.getId() + "</p>\n" +
-                    "  <p>Data e hora: " + pedido.getDataHora() + "</p>\n" +
-                    "  <p>Pessoas: " + pedido.getQntPessoas() + "</p>\n" +
-                    "  <p>Endereço: " + pedido.getEndereco() + "</p>\n" +
-                    "  <p>Pratos: " + pedido.getPratos() + "</p>\n" +
-                    "  <p>Observações: " + pedido.getObservacoes() + "</p>\n" +
-                    "  <p>Status: " + pedido.getStatus() + "</p>\n" +
-                    "  <a href=\"" + linkCozinha + "\"><img src=\"" + linkCozinha + "\" width=\"200\"></a>\n";
-        } else {
-            corpo = "  <h1>Pedido não encontrado.</h1>\n";
-        }
-
-        enviarPagina(resp, "Consulta de Pedido", corpo);
-    }
-
-    // ALTERAR
+    // ALTERAR (feito pelo cheff: só troca o status)
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String dataHora = req.getParameter("dataHora").replace("T", " ");
-
-        Pedido pedido = new Pedido(Integer.parseInt(req.getParameter("id")), null, req.getParameter("endereco"),
-                Integer.parseInt(req.getParameter("qntPessoas")), dataHora,
-                req.getParameter("observacoes"), null, null);
-
-        String mensagem;
-        if (pedidoDAO.atualizarPedido(pedido)) mensagem = "Pedido Alterado!";
-        else mensagem = "Pedido não encontrado.";
-
-        enviarPagina(resp, "Alteração de Pedido", "  <h1>" + mensagem + "</h1>\n");
-    }
-
-    // REMOVER
-    @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         int id = Integer.parseInt(req.getParameter("id"));
+        String status = req.getParameter("status");
 
         String mensagem;
-        if (pedidoDAO.removerPedido(id)) mensagem = "Pedido Removido!";
+        if (pedidoDAO.atualizarStatus(id, status)) mensagem = "Status Alterado!";
         else mensagem = "Pedido não encontrado.";
 
-        enviarPagina(resp, "Remoção de Pedido", "  <h1>" + mensagem + "</h1>\n");
+        enviarPagina(resp, "Alteração de Pedido", mensagem, "area_cheff");
     }
 
-    // Monta a página de resposta (igual nos 4 métodos, só muda título e corpo)
-    private void enviarPagina(HttpServletResponse resp, String titulo, String corpo) throws IOException {
+    // Monta a página de resposta (só mudam título, mensagem e para onde o "Voltar" leva)
+    private void enviarPagina(HttpServletResponse resp, String titulo, String mensagem, String voltar) throws IOException {
         String html =
                 "<html>\n" +
-                "<head>\n" +
-                "  <meta charset=\"UTF-8\">\n" +
-                "  <title>" + titulo + "</title>\n" +
-                "</head>\n" +
-                "<body>\n" +
-                corpo +
-                "  <a href=\"area_cliente\">Voltar</a>\n" +
-                "</body>\n" +
-                "</html>";
+                        "<head>\n" +
+                        "  <meta charset=\"UTF-8\">\n" +
+                        "  <title>" + titulo + "</title>\n" +
+                        "</head>\n" +
+                        "<body>\n" +
+                        "  <h1>" + mensagem + "</h1>\n" +
+                        "  <a href=\"" + voltar + "\">Voltar</a>\n" +
+                        "</body>\n" +
+                        "</html>";
 
         resp.setContentType("text/html");
         PrintWriter out = resp.getWriter();

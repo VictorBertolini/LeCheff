@@ -42,28 +42,23 @@ public class LoginServlet extends HttpServlet {
         String email = req.getParameter("email");
         String senha = req.getParameter("senha");
 
-        // começa como inválido: só muda se encontrar cheff ou cliente com a senha certa
-        String resultado = "login_invalido";
-
         Cheff cheff = cheffDAO.buscarCheff(email);
         Cliente cliente = clienteDAO.buscarCliente(email);
 
-        // 1º - tenta como cheff
-        if (cheff != null && cheff.getSenha().equals(senha))
-            resultado = "login_cheff";
-
-        // 2º - tenta como cliente
-        else if (cliente != null && cliente.getSenha().equals(senha))
-            resultado = "login_cliente";
-
-        // guarda quem está logado
-        if (!resultado.equals("login_invalido")) {
+        if (cheff != null && cheff.getSenha().equals(senha)) {
+            // é cheff: guarda quem está logado e vai para a área do cheff
             req.getSession().setAttribute("email", email);
-        }
+            req.getRequestDispatcher("area_cheff").forward(req, resp);
 
-        // a página de destino é escolhida no fluxo_login_cadastro.jsp com <jsp:forward>
-        req.setAttribute("resultado", resultado);
-        req.getRequestDispatcher("fluxo_login_cadastro.jsp").forward(req, resp);
+        } else if (cliente != null && cliente.getSenha().equals(senha)) {
+            // é cliente: guarda quem está logado e vai para a área do cliente
+            req.getSession().setAttribute("email", email);
+            req.getRequestDispatcher("area_cliente").forward(req, resp);
+
+        } else {
+            // email ou senha errados
+            req.getRequestDispatcher("erro/login_invalido.jsp").forward(req, resp);
+        }
     }
 
     // CICLO DE VIDA 3 - destroy(): roda uma única vez, quando o Tomcat desliga ou recarrega a aplicação

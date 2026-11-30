@@ -83,7 +83,7 @@ public class PedidoDAO extends BaseDAO {
         }
     }
 
-    // CADASTRAR (o status começa como "Pendente")
+    // CADASTRAR (o status começa como "Pendente" pelo banco)
     public boolean inserirPedido(Pedido pedido){
         try (Connection conn = getConnection()) {
             System.out.println("--- INSERINDO PEDIDO ---");
@@ -140,33 +140,6 @@ public class PedidoDAO extends BaseDAO {
             mostrarErro(e);
             return false;
         }
-    }
-
-    // CONSULTAR UM
-    public Pedido buscarPedido(int id){
-        try (Connection conn = getConnection()) {
-            System.out.println("--- CONSULTANDO PEDIDO ---");
-
-            String selectPedido = "SELECT * FROM Pedido WHERE id = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(selectPedido)) {
-                stmt.setInt(1, id);
-                ResultSet rs = stmt.executeQuery();
-
-                if (rs.next()) {
-                    Pedido pedido = new Pedido(rs.getInt("id"), rs.getString("cliente_email"),
-                            rs.getString("endereco"), rs.getInt("qnt_pessoas"), rs.getString("data_hora"),
-                            rs.getString("observacoes"), rs.getString("status"), rs.getString("imagem_cozinha"));
-
-                    pedido.setPratos(buscarPratosDoPedido(pedido.getId()));
-                    return pedido;
-                }
-            }
-
-        } catch (SQLException e) {
-            mostrarErro(e);
-        }
-        // não encontrou ou deu erro
-        return null;
     }
 
     // LISTAR OS PEDIDOS DE UM CLIENTE (usado na área do cliente)

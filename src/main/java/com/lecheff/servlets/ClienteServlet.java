@@ -42,88 +42,21 @@ public class ClienteServlet extends HttpServlet {
         String senha = req.getParameter("senha");
         String telefone = req.getParameter("telefone");
 
-        String resultado;
+        Cliente cliente = new Cliente(nome, idade, email, senha, telefone);
 
-        // email já cadastrado: avisa que o usuário deve fazer login
         if (clienteDAO.buscarCliente(email) != null) {
-            resultado = "email_cadastrado";
-        } else {
-            Cliente cliente = new Cliente(nome, idade, email, senha, telefone);
+            // email já cadastrado: avisa que deve fazer login
+            req.getRequestDispatcher("erro/email_cadastrado.jsp").forward(req, resp);
 
-            if (clienteDAO.inserirCliente(cliente))
-                resultado = "login_cliente";
-            else
-                resultado = "erro";
-        }
-
-        // guarda quem está logado
-        if (resultado.equals("login_cliente")) {
+        } else if (clienteDAO.inserirCliente(cliente)) {
+            // cadastrou: já deixa logado e vai para a área do cliente
             req.getSession().setAttribute("email", email);
-        }
+            req.getRequestDispatcher("area_cliente").forward(req, resp);
 
-        // a página de destino é escolhida no fluxo_login_cadastro.jsp com <jsp:forward>
-        req.setAttribute("resultado", resultado);
-        req.getRequestDispatcher("fluxo_login_cadastro.jsp").forward(req, resp);
-    }
-
-    // CONSULTAR
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String email = req.getParameter("email");
-        Cliente cliente = clienteDAO.buscarCliente(email);
-
-        String corpo;
-        if (cliente != null) {
-            corpo = "  <h1>Cliente encontrado</h1>\n" +
-                    "  <p>Nome: " + cliente.getNome() + "</p>\n" +
-                    "  <p>Idade: " + cliente.getIdade() + "</p>\n" +
-                    "  <p>Email: " + cliente.getEmail() + "</p>\n" +
-                    "  <p>Senha: " + cliente.getSenha() + "</p>\n" +
-                    "  <p>Telefone: " + cliente.getTelefone() + "</p>\n";
         } else {
-            corpo = "  <h1>Cliente não encontrado.</h1>\n";
+            // erro no banco
+            req.getRequestDispatcher("erro/erro_cadastro.jsp").forward(req, resp);
         }
-
-        enviarPagina(resp, "Consulta de Cliente", corpo);
-    }
-
-    // ALTERAR
-    @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String mensagem;
-        try {
-            String nome = req.getParameter("nome");
-            int idade = Integer.parseInt(req.getParameter("idade"));
-            String email = req.getParameter("email");
-            String senha = req.getParameter("senha");
-            String telefone = req.getParameter("telefone");
-
-            Cliente cliente = new Cliente(nome, idade, email, senha, telefone);
-
-            if (clienteDAO.atualizarCliente(cliente))
-                mensagem = "Cliente Alterado!";
-            else
-                mensagem = "Cliente não encontrado.";
-
-        } catch (NumberFormatException e) {
-            mensagem = "Idade inválida.";
-        }
-
-        enviarPagina(resp, "Alteração de Cliente", "  <h1>" + mensagem + "</h1>\n");
-    }
-
-    // REMOVER
-    @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String email = req.getParameter("email");
-
-        String mensagem;
-        if (clienteDAO.removerCliente(email))
-            mensagem = "Cliente Removido!";
-        else
-            mensagem = "Cliente não encontrado.";
-
-        enviarPagina(resp, "Remoção de Cliente", "  <h1>" + mensagem + "</h1>\n");
     }
 
     // Monta a página de resposta (igual nos 3 métodos, só muda título e corpo)

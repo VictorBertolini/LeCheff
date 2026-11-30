@@ -70,7 +70,9 @@ body {
 /* FORMULÁRIOS (login e cadastro) */
 #lecheff__form-section {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: flex-start;
     gap: 40px;
     margin-top: 40px;
 }
@@ -90,15 +92,27 @@ body {
     margin-top: 10px;
 }
 
+/* TÍTULOS DAS TABELAS */
+.lecheff__h2 {
+    text-align: center;
+    margin-top: 50px;
+}
+
 /* TABELAS */
 .lecheff__tabela {
-    border-collapse: collapse;   /* junta as bordas das células */
+    border-collapse: collapse;
+    margin: 20px auto 40px auto;
 }
 
 .lecheff__tabela th,
 .lecheff__tabela td {
     border: 1px solid #B0B0B0;
     padding: 8px 12px;
+    text-align: left;
+}
+
+.lecheff__tabela th {
+    background-color: #F0F0F0;
 }
 
 /* INTEGRANTES */
