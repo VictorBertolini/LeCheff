@@ -137,7 +137,7 @@ public class PratoServlet extends HttpServlet {
                         "</head>\n" +
                         "<body>\n" +
                         corpo +
-                        "  <a href=\"area_cheff\">Voltar</a>\n" +
+                        "  <a href=\"gerenciar_pratos\">Voltar</a>\n" +
                         "</body>\n" +
                         "</html>";
 

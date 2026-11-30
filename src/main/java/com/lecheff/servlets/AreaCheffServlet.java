@@ -27,8 +27,9 @@ public class AreaCheffServlet extends HttpServlet {
     // ÁREA DO CHEFF: busca os pedidos e manda para a JSP
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setAttribute("pedidos", pedidoDAO.listarPedidos());
-        req.setAttribute("pratos", pratoDAO.listarPratos());
+        req.setAttribute("proximos", pedidoDAO.listarProximosPedidos());
+        req.setAttribute("pendentes", pedidoDAO.listarPedidosPorStatus("Pendente"));
+        req.setAttribute("realizados", pedidoDAO.listarPedidosPorStatus("Realizado"));
         req.getRequestDispatcher("area_cheff.jsp").forward(req, resp);
     }
 
