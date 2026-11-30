@@ -114,60 +114,39 @@
     </section>
 
     <h2 class="lecheff__h2">Todos os Pratos</h2>
-    <table class="lecheff__tabela">
-        <tr>
-            <th>Id</th>
-            <th>Imagem</th>
-            <th>Nome</th>
-            <th>Descrição</th>
-            <th>Categoria</th>
-        </tr>
+
+    <section class="lecheff__cards">
         <% for (Prato prato : pratos) { %>
-        <tr>
-            <td><%= prato.getId() %></td>
-            <td>
-                <a href="arquivos?pasta=pratos&arquivo=<%= prato.getImagem() %>">
-                    <img src="arquivos?pasta=pratos&arquivo=<%= prato.getImagem() %>" width="100">
-                </a>
-            </td>
-            <td><%= prato.getNome() %></td>
-            <td><%= prato.getDescricao() %></td>
-            <td><%= prato.getCategoria() %></td>
-        </tr>
+        <fieldset class="lecheff__fieldset">
+            <legend>Prato Nº <%= prato.getId() %></legend>
+            <a href="arquivos?pasta=pratos&arquivo=<%= prato.getImagem() %>">
+                <img src="arquivos?pasta=pratos&arquivo=<%= prato.getImagem() %>" class="lecheff__card-img">
+            </a>
+            <p><b>Nome:</b> <%= prato.getNome() %></p>
+            <p><b>Descrição:</b> <%= prato.getDescricao() %></p>
+            <p><b>Categoria:</b> <%= prato.getCategoria() %></p>
+        </fieldset>
         <% } %>
-    </table>
+    </section>
 
     <h2 class="lecheff__h2">Pedidos dos Clientes</h2>
-    <table class="lecheff__tabela">
-        <tr>
-            <th>Nº</th>
-            <th>Cliente</th>
-            <th>Data e hora</th>
-            <th>Pessoas</th>
-            <th>Endereço</th>
-            <th>Pratos</th>
-            <th>Observações</th>
-            <th>Cozinha</th>
-            <th>Status</th>
-        </tr>
+    <section class="lecheff__cards">
         <% for (Pedido pedido : pedidos) { %>
-        <tr>
-            <td><%= pedido.getId() %></td>
-            <td><%= pedido.getClienteEmail() %></td>
-            <td><%= pedido.getDataHora() %></td>
-            <td><%= pedido.getQntPessoas() %></td>
-            <td><%= pedido.getEndereco() %></td>
-            <td><%= pedido.getPratos() %></td>
-            <td><%= pedido.getObservacoes() %></td>
-            <td>
-                <a href="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>">
-                    <img src="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>" width="100">
-                </a>
-            </td>
-            <td><%= pedido.getStatus() %></td>
-        </tr>
+        <fieldset class="lecheff__fieldset">
+            <legend>Pedido Nº <%= pedido.getId() %></legend>
+            <a href="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>">
+                <img src="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>" class="lecheff__card-img">
+            </a>
+            <p><b>Cliente:</b> <%= pedido.getClienteEmail() %></p>
+            <p><b>Data e hora:</b> <%= pedido.getDataHora() %></p>
+            <p><b>Pessoas:</b> <%= pedido.getQntPessoas() %></p>
+            <p><b>Endereço:</b> <%= pedido.getEndereco() %></p>
+            <p><b>Pratos:</b> <%= pedido.getPratos() %></p>
+            <p><b>Observações:</b> <%= pedido.getObservacoes() %></p>
+            <p><b>Status:</b> <%= pedido.getStatus() %></p>
+        </fieldset>
         <% } %>
-    </table>
+    </section>
 
     <jsp:include page="/components/footer.jsp" />
 

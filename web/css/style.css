@@ -98,21 +98,27 @@ body {
     margin-top: 50px;
 }
 
-/* TABELAS */
-.lecheff__tabela {
-    border-collapse: collapse;
-    margin: 20px auto 40px auto;
+/* CARTÕES (pratos e pedidos): fieldsets lado a lado, quebrando linha quando não cabem */
+.lecheff__cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px 40px 40px 40px;
 }
 
-.lecheff__tabela th,
-.lecheff__tabela td {
-    border: 1px solid #B0B0B0;
-    padding: 8px 12px;
-    text-align: left;
+.lecheff__cards .lecheff__fieldset {
+    width: 260px;
 }
 
-.lecheff__tabela th {
-    background-color: #F0F0F0;
+.lecheff__cards p {
+    margin-top: 6px;
+}
+
+.lecheff__card-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;   /* recorta a foto sem distorcer */
 }
 
 /* INTEGRANTES */

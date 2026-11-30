@@ -17,9 +17,14 @@
 
     <%-- listas que o AreaClienteServlet mandou (se abriram a JSP direto, ficam vazias) --%>
     <% List<Prato> pratos = (List<Prato>) request.getAttribute("pratos");
-       if (pratos == null) pratos = new java.util.ArrayList<>();
+
+       if (pratos == null)
+           pratos = new java.util.ArrayList<>();
+
        List<Pedido> pedidos = (List<Pedido>) request.getAttribute("pedidos");
-       if (pedidos == null) pedidos = new java.util.ArrayList<>(); %>
+
+       if (pedidos == null)
+            pedidos = new java.util.ArrayList<>(); %>
 
     <section id="lecheff__form-section">
         <fieldset class="lecheff__fieldset">
@@ -54,34 +59,22 @@
     </section>
 
     <h2 class="lecheff__h2">Seus Pedidos</h2>
-    <table class="lecheff__tabela">
-        <tr>
-            <th>Nº</th>
-            <th>Data e hora</th>
-            <th>Pessoas</th>
-            <th>Endereço</th>
-            <th>Pratos</th>
-            <th>Observações</th>
-            <th>Cozinha</th>
-            <th>Status</th>
-        </tr>
+    <section class="lecheff__cards">
         <% for (Pedido pedido : pedidos) { %>
-        <tr>
-            <td><%= pedido.getId() %></td>
-            <td><%= pedido.getDataHora() %></td>
-            <td><%= pedido.getQntPessoas() %></td>
-            <td><%= pedido.getEndereco() %></td>
-            <td><%= pedido.getPratos() %></td>
-            <td><%= pedido.getObservacoes() %></td>
-            <td>
-                <a href="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>">
-                    <img src="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>" width="100">
-                </a>
-            </td>
-            <td><%= pedido.getStatus() %></td>
-        </tr>
+        <fieldset class="lecheff__fieldset">
+            <legend>Pedido Nº <%= pedido.getId() %></legend>
+            <a href="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>">
+                <img src="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>" class="lecheff__card-img">
+            </a>
+            <p><b>Data e hora:</b> <%= pedido.getDataHora() %></p>
+            <p><b>Pessoas:</b> <%= pedido.getQntPessoas() %></p>
+            <p><b>Endereço:</b> <%= pedido.getEndereco() %></p>
+            <p><b>Pratos:</b> <%= pedido.getPratos() %></p>
+            <p><b>Observações:</b> <%= pedido.getObservacoes() %></p>
+            <p><b>Status:</b> <%= pedido.getStatus() %></p>
+        </fieldset>
         <% } %>
-    </table>
+    </section>
 
     <jsp:include page="/components/footer.jsp" />
 
