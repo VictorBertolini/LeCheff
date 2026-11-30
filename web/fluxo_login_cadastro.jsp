@@ -2,7 +2,7 @@
 <% String resultado = (String) request.getAttribute("resultado"); %>
 
 <% if ("login_cliente".equals(resultado)) { %>
-    <jsp:forward page="area_cliente.jsp" />
+    <jsp:forward page="area_cliente" />
 
 <% } else if ("login_cheff".equals(resultado)) { %>
     <jsp:forward page="area_cheff" />
