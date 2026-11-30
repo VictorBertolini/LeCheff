@@ -1,65 +1,28 @@
 package com.lecheff.servlets;
 
-
 import com.lecheff.beans.UploadBeanSeguro;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.OutputStream;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 
-
+// Entrega uma imagem salva em uploads/: arquivos?pasta=pratos&arquivo=a1b2c3d4_risoto.png
+// Serve para mostrar (<img src="...">) e para baixar (<a href="...">)
+@WebServlet("/arquivos")
 public class ArquivoServlet extends HttpServlet {
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        resp.setCharacterEncoding("UTF-8");
-
-        HttpSession session = req.getSession(false);
-        String email = (session != null) ? (String) session.getAttribute("email") : null;
-        String contexto = req.getParameter("contexto");
-
-        if (email == null || (!"cliente".equals(contexto) && !"cheff".equals(contexto))) {
-            resp.sendRedirect("login.jsp");
-            return;
-        }
-
-        UploadBeanSeguro upl = new UploadBeanSeguro();
-        upl.setDiretorio("uploads");
-        upl.setContextoUsuario(contexto);
-        upl.setExtensoesPermitidas("pdf, jpg, jpeg, png, doc, docx, txt");
-        upl.setSize(5); // 5 MB por arquivo
-
-        boolean sucesso = upl.doFilePost(req, getServletContext());
-
-        if (sucesso) {
-            req.setAttribute("mensagemUpload", "Arquivos enviados com sucesso: " + String.join(" e ", upl.getFilenames()));
-        } else {
-            req.setAttribute("erroUpload", upl.getErro());
-        }
-
-        String destino = "cheff".equals(contexto) ? "area_cheff.jsp" : "area_cliente.jsp";
-        req.getRequestDispatcher(destino).forward(req, resp);
-    }
-
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
-        String email = (session != null) ? (String) session.getAttribute("email") : null;
-        String contexto = req.getParameter("contexto");
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String pasta = req.getParameter("pasta");
         String nomeArquivo = req.getParameter("arquivo");
 
-        if (email == null || (!"cliente".equals(contexto) && !"cheff".equals(contexto))) {
-            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Acesso negado ao contexto.");
+        if (!"pratos".equals(pasta) && !"cozinhas".equals(pasta)) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Pasta inválida.");
             return;
         }
 
@@ -68,31 +31,26 @@ public class ArquivoServlet extends HttpServlet {
             return;
         }
 
+        // pega só o nome, para ninguém acessar arquivos fora da pasta (ex.: "../../senha.txt")
         String arquivoSeguro = Paths.get(nomeArquivo).getFileName().toString();
-        String caminhoReal = getServletContext().getRealPath("uploads" + File.separator + contexto + File.separator + arquivoSeguro);
-        File file = new File(caminhoReal);
+        File file = new File(UploadBeanSeguro.getPasta(getServletContext(), pasta), arquivoSeguro);
 
         if (!file.exists() || !file.isFile()) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Arquivo não encontrado neste contexto.");
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Arquivo não encontrado.");
             return;
         }
 
-        String mimeType = getServletContext().getMimeType(file.getAbsolutePath());
+        String mimeType = getServletContext().getMimeType(file.getName());
         if (mimeType == null) {
             mimeType = "application/octet-stream";
         }
 
         resp.setContentType(mimeType);
         resp.setContentLengthLong(file.length());
+        // "attachment" faz o clique no link baixar o arquivo
+        // (dentro de um <img> o navegador ignora isso e mostra a imagem normalmente)
         resp.setHeader("Content-Disposition", "attachment; filename=\"" + arquivoSeguro + "\"");
 
-        try (FileInputStream in = new FileInputStream(file);
-             OutputStream out = resp.getOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int bytesRead;
-            while ((bytesRead = in.read(buffer)) != -1) {
-                out.write(buffer, 0, bytesRead);
-            }
-        }
+        Files.copy(file.toPath(), resp.getOutputStream());
     }
 }

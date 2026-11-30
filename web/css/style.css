@@ -90,6 +90,17 @@ body {
     margin-top: 10px;
 }
 
+/* TABELAS */
+.lecheff__tabela {
+    border-collapse: collapse;   /* junta as bordas das células */
+}
+
+.lecheff__tabela th,
+.lecheff__tabela td {
+    border: 1px solid #B0B0B0;
+    padding: 8px 12px;
+}
+
 /* INTEGRANTES */
 
 #lecheff__integrantes {

@@ -5,7 +5,7 @@
     <jsp:forward page="area_cliente.jsp" />
 
 <% } else if ("login_cheff".equals(resultado)) { %>
-    <jsp:forward page="area_cheff.jsp" />
+    <jsp:forward page="area_cheff" />
 
 <% } else if ("email_cadastrado".equals(resultado)) { %>
     <jsp:forward page="erro/email_cadastrado.jsp" />

@@ -1,4 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List" %>
+<%@ page import="java.net.URLEncoder" %>
+<%@ page import="com.lecheff.models.Prato" %>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -13,7 +16,7 @@
     <h1 id="lecheff__h1">Ambiente do Cheff</h1>
 
     <h2>Cadastro de Pratos</h2>
-    <form id="cadastroPrato" action="pratos" method="post" style="background-color: darkgrey; border: 2px solid black">
+    <form id="cadastroPrato" action="pratos" method="post" enctype="multipart/form-data" style="background-color: darkgrey; border: 2px solid black">
         <label for="nomePrato">Nome:</label>
         <input type="text" name="nomePrato" id="nomePrato" placeholder="Informe o nome" required autofocus>
         <br>
@@ -26,6 +29,9 @@
             <option value="principal">Prato Principal</option>
             <option value="sobremesa">Sobremesa</option>
         </select>
+        <br>
+        <label for="imagem">Imagem (PNG ou JPG):</label>
+        <input type="file" name="imagem" id="imagem" accept=".png, .jpg, .jpeg" required>
         <br>
         <button type="submit">Cadastrar Prato</button>
     </form>
@@ -67,15 +73,39 @@
         <button type="submit">Remover Prato</button>
     </form>
 
-    <jsp:include page="/components/upload_form.jsp">
-        <jsp:param name="contexto" value="cheff" />
-    </jsp:include>
-    <jsp:include page="/components/lista_arquivos.jsp">
-        <jsp:param name="contexto" value="cheff" />
-    </jsp:include>
-    <jsp:include page="/components/lista_arquivos.jsp">
-        <jsp:param name="contexto" value="cliente" />
-    </jsp:include>
+    <h2>Remover Todos os Pratos</h2>
+    <form id="removeTodosPratos" action="pratos" onsubmit="if (confirm('Remover TODOS os pratos?')) enviar('DELETE', this); return false;" style="background-color: darkgrey; border: 2px solid black">
+        <input type="hidden" name="acao" value="todos">
+        <button type="submit">Remover Todos</button>
+    </form>
+
+    <h2>Todos os Pratos</h2>
+    <table class="lecheff__tabela">
+        <tr>
+            <th>Id</th>
+            <th>Imagem</th>
+            <th>Nome</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+        </tr>
+
+        <%-- uma linha da tabela para cada prato que o AreaCheffServlet mandou --%>
+        <% List<Prato> pratos = (List<Prato>) request.getAttribute("pratos");
+           if (pratos == null) pratos = new java.util.ArrayList<>();   // abriram a JSP direto: mostra a tabela vazia
+           for (Prato prato : pratos) {
+               String linkImagem = "arquivos?pasta=pratos&arquivo=" + URLEncoder.encode(prato.getImagem(), "UTF-8"); %>
+        <tr>
+            <td><%= prato.getId() %></td>
+            <td><a href="<%= linkImagem %>"><img src="<%= linkImagem %>" width="100"></a></td>
+            <td><%= prato.getNome() %></td>
+            <td><%= prato.getDescricao() %></td>
+            <td><%= prato.getCategoria() %></td>
+        </tr>
+        <% } %>
+    </table>
+
+    <h2>Pedidos dos Clientes</h2>
+    <%-- entra no próximo commit --%>
 
     <jsp:include page="/components/footer.jsp" />
 

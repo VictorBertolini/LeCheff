@@ -1,8 +1,10 @@
 package com.lecheff.servlets;
 
+import com.lecheff.beans.UploadBeanSeguro;
 import com.lecheff.dao.PratoDAO;
 import com.lecheff.models.Prato;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,8 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.net.URLEncoder;
 
 @WebServlet("/pratos")
+@MultipartConfig   // permite receber a imagem do formulário de cadastro
 public class PratoServlet extends HttpServlet {
 
     private PratoDAO pratoDAO;
@@ -33,55 +37,44 @@ public class PratoServlet extends HttpServlet {
         super.service(req, resp);
     }
 
-    // CADASTRAR
+    // CADASTRAR (primeiro salva a imagem, depois grava o prato com o nome dela)
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String nomePrato = req.getParameter("nomePrato");
-        String descricaoPrato  = req.getParameter("descricaoPrato");
-        String categoriaPrato  = req.getParameter("categoriaPrato");
-
-        Prato prato = new Prato(nomePrato, descricaoPrato, categoriaPrato);
-
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String mensagem;
-        if(pratoDAO.inserirPrato(prato)){mensagem = "Prato Cadastrado!";}
-        else{
-            mensagem = "Erro ao cadastrar o prato.";
+
+        UploadBeanSeguro upl = new UploadBeanSeguro();
+        upl.setSubpasta("pratos");
+
+        if (upl.doFilePost(req, getServletContext())) {
+            Prato prato = new Prato(req.getParameter("nomePrato"), req.getParameter("descricaoPrato"),
+                    req.getParameter("categoriaPrato"), upl.getNomeSalvo());
+
+            if (pratoDAO.inserirPrato(prato)) mensagem = "Prato Cadastrado!";
+            else mensagem = "Erro ao cadastrar o prato.";
+        } else {
+            mensagem = upl.getErro();
         }
 
-        String html =
-                "<html>\n" +
-                        "<head>\n" +
-                        "  <meta charset=\"UTF-8\">\n" +
-                        "  <title>Cadastro de Prato</title>\n" +
-                        "</head>\n" +
-                        "<body>\n" +
-                        "  <h1>" + mensagem + "</h1>\n" +
-                        "  <a href=\"area_cheff.jsp\">Voltar</a>\n" +
-                        "</body>\n" +
-                        "</html>";
-
-        resp.setContentType("text/html");
-        PrintWriter out = resp.getWriter();
-        out.print(html);
-        out.close();
-
+        enviarPagina(resp, "Cadastro de Prato", "  <h1>" + mensagem + "</h1>\n");
     }
 
-    // CONSULTAR
+    // CONSULTAR UM
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String corpo;
         try {
             int id = Integer.parseInt(req.getParameter("id"));
-
             Prato prato = pratoDAO.buscarPrato(id);
 
             if (prato != null) {
+                String linkImagem = "arquivos?pasta=pratos&arquivo=" + URLEncoder.encode(prato.getImagem(), "UTF-8");
                 corpo = "  <h1>Prato encontrado</h1>\n" +
                         "  <p>Id: " + prato.getId() + "</p>\n" +
                         "  <p>Nome: " + prato.getNome() + "</p>\n" +
                         "  <p>Descrição: " + prato.getDescricao() + "</p>\n" +
-                        "  <p>Categoria: " + prato.getCategoria() + "</p>\n";
+                        "  <p>Categoria: " + prato.getCategoria() + "</p>\n" +
+                        "  <a href=\"" + linkImagem + "\"><img src=\"" + linkImagem + "\" width=\"200\"></a>\n" +
+                        "  <p>(clique na imagem para baixar)</p>\n";
             } else {
                 corpo = "  <h1>Prato não encontrado.</h1>\n";
             }
@@ -89,86 +82,62 @@ public class PratoServlet extends HttpServlet {
             corpo = "  <h1>Id inválido.</h1>\n";
         }
 
+        enviarPagina(resp, "Consulta de Prato", corpo);
+    }
+
+    // ALTERAR (a imagem não muda)
+    @Override
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String mensagem;
+        try {
+            int id = Integer.parseInt(req.getParameter("id"));
+            Prato prato = new Prato(id, req.getParameter("nomePrato"), req.getParameter("descricaoPrato"),
+                    req.getParameter("categoriaPrato"), null);
+
+            if (pratoDAO.atualizarPrato(prato)) mensagem = "Prato Alterado!";
+            else mensagem = "Prato não encontrado.";
+
+        } catch (NumberFormatException e) {
+            mensagem = "Id inválido.";
+        }
+
+        enviarPagina(resp, "Alteração de Prato", "  <h1>" + mensagem + "</h1>\n");
+    }
+
+    // REMOVER UM ou TODOS (o formulário "remover todos" manda acao=todos)
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String mensagem;
+
+        if ("todos".equals(req.getParameter("acao"))) {
+            if (pratoDAO.removerTodosPratos()) mensagem = "Todos os pratos foram removidos!";
+            else mensagem = "Não havia pratos para remover.";
+        } else {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+
+                if (pratoDAO.removerPrato(id)) mensagem = "Prato Removido!";
+                else mensagem = "Prato não encontrado.";
+
+            } catch (NumberFormatException e) {
+                mensagem = "Id inválido.";
+            }
+        }
+
+        enviarPagina(resp, "Remoção de Prato", "  <h1>" + mensagem + "</h1>\n");
+    }
+
+    // Monta a página de resposta (igual nos 4 métodos, só muda título e corpo)
+    private void enviarPagina(HttpServletResponse resp, String titulo, String corpo) throws IOException {
         String html =
                 "<html>\n" +
                         "<head>\n" +
                         "  <meta charset=\"UTF-8\">\n" +
-                        "  <title>Consulta de Prato</title>\n" +
+                        "  <title>" + titulo + "</title>\n" +
                         "</head>\n" +
                         "<body>\n" +
                         corpo +
-                        "  <a href=\"area_cheff.jsp\">Voltar</a>\n" +
-                        "</body>\n" +
-                        "</html>";
-
-        resp.setContentType("text/html");
-        PrintWriter out = resp.getWriter();
-        out.print(html);
-        out.close();
-    }
-
-    // ALTERAR
-    @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String mensagem;
-        try {
-            int id = Integer.parseInt(req.getParameter("id"));
-            String nomePrato = req.getParameter("nomePrato");
-            String descricaoPrato  = req.getParameter("descricaoPrato");
-            String categoriaPrato  = req.getParameter("categoriaPrato");
-
-            Prato prato = new Prato(id, nomePrato, descricaoPrato, categoriaPrato);
-
-            if(pratoDAO.atualizarPrato(prato)){mensagem = "Prato Alterado!";}
-            else{
-                mensagem = "Prato não encontrado.";
-            }
-        } catch (NumberFormatException e) {
-            mensagem = "Id inválido.";
-        }
-
-        String html =
-                "<html>\n" +
-                        "<head>\n" +
-                        "  <meta charset=\"UTF-8\">\n" +
-                        "  <title>Alteração de Prato</title>\n" +
-                        "</head>\n" +
-                        "<body>\n" +
-                        "  <h1>" + mensagem + "</h1>\n" +
-                        "  <a href=\"area_cheff.jsp\">Voltar</a>\n" +
-                        "</body>\n" +
-                        "</html>";
-
-        resp.setContentType("text/html");
-        PrintWriter out = resp.getWriter();
-        out.print(html);
-        out.close();
-    }
-
-    // REMOVER
-    @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String mensagem;
-        try {
-            int id = Integer.parseInt(req.getParameter("id"));
-
-            if(pratoDAO.removerPrato(id)){mensagem= "Prato Removido!";}
-            else{
-                mensagem = "Prato não encontrado.";
-            }
-        } catch (NumberFormatException e) {
-            mensagem = "Id inválido.";
-        }
-
-        String html =
-                "<html>\n" +
-                        "<head>\n" +
-                        "  <meta charset=\"UTF-8\">\n" +
-                        "  <title>Remoção de Prato</title>\n" +
-                        "</head>\n" +
-                        "<body>\n" +
-                        "  <h1>" + mensagem + "</h1>\n" +
-                        "  <a href=\"area_cheff.jsp\">Voltar</a>\n" +
+                        "  <a href=\"area_cheff\">Voltar</a>\n" +
                         "</body>\n" +
                         "</html>";
 
@@ -185,5 +154,4 @@ public class PratoServlet extends HttpServlet {
         System.out.println("PratoServlet: destroy() - servlet finalizado");
         super.destroy();
     }
-
 }
