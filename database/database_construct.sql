@@ -10,17 +10,6 @@ CREATE TABLE Cliente (
      telefone VARCHAR(20) NOT NULL
 );
 
-CREATE TABLE Endereco (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    cidade VARCHAR(100) NOT NULL,
-    cep VARCHAR(20) NOT NULL,
-    rua VARCHAR(150) NOT NULL,
-    numero VARCHAR(20) NOT NULL,
-    bairro VARCHAR(100) NOT NULL,
-    estado VARCHAR(50) NOT NULL,
-    complemento VARCHAR(100)
-);
-
 CREATE TABLE Prato (
    id INT AUTO_INCREMENT PRIMARY KEY,
    nome VARCHAR(100) NOT NULL,

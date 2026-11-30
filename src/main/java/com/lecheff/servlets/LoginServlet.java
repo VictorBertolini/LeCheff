@@ -46,13 +46,13 @@ public class LoginServlet extends HttpServlet {
         Cliente cliente = clienteDAO.buscarCliente(email);
 
         if (cheff != null && cheff.getSenha().equals(senha)) {
-            // é cheff: guarda quem está logado e vai para a área do cheff
             req.getSession().setAttribute("email", email);
+            req.getSession().setAttribute("tipo", "cheff");
             req.getRequestDispatcher("area_cheff").forward(req, resp);
 
         } else if (cliente != null && cliente.getSenha().equals(senha)) {
-            // é cliente: guarda quem está logado e vai para a área do cliente
             req.getSession().setAttribute("email", email);
+            req.getSession().setAttribute("tipo", "cliente");
             req.getRequestDispatcher("area_cliente").forward(req, resp);
 
         } else {

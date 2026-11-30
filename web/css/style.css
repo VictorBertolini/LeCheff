@@ -145,3 +145,28 @@ body {
     height: 200px;
     object-fit: cover;   /* recorta a foto sem distorcer */
 }
+
+/* STATUS DO PEDIDO (a classe é montada com o nome do status) */
+
+.lecheff__status-Pendente {
+    color: darkorange;
+    font-weight: bold;
+}
+
+.lecheff__status-Confirmado {
+    color: green;
+    font-weight: bold;
+}
+
+.lecheff__status-Realizado {
+    color: royalblue;
+    font-weight: bold;
+}
+
+/* LISTA VAZIA */
+
+.lecheff__vazio {
+    text-align: center;
+    color: gray;
+    margin: 20px;
+}

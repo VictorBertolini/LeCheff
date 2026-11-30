@@ -1,5 +1,6 @@
 package com.lecheff.dao;
 
+import com.lecheff.models.Cliente;
 import com.lecheff.models.Pedido;
 
 import java.sql.Connection;
@@ -11,77 +12,8 @@ import java.util.List;
 
 public class PedidoDAO extends BaseDAO {
 
-    // LISTAR TODOS (usado na área do cheff)
-    public List<Pedido> listarPedidos(){
-        List<Pedido> pedidos = new ArrayList<>();
-
-        try (Connection conn = getConnection()) {
-            System.out.println("--- LISTANDO PEDIDOS ---");
-
-            String selectPedidos = "SELECT * FROM Pedido ORDER BY data_hora";
-            try (PreparedStatement stmt = conn.prepareStatement(selectPedidos)) {
-                ResultSet rs = stmt.executeQuery();
-
-                while (rs.next()) {
-                    Pedido pedido = new Pedido(rs.getInt("id"), rs.getString("cliente_email"),
-                            rs.getString("endereco"), rs.getInt("qnt_pessoas"), rs.getString("data_hora"),
-                            rs.getString("observacoes"), rs.getString("status"), rs.getString("imagem_cozinha"));
-
-                    pedido.setPratos(buscarPratosDoPedido(pedido.getId()));
-                    pedidos.add(pedido);
-                }
-            }
-
-        } catch (SQLException e) {
-            mostrarErro(e);
-        }
-        // se der erro, volta a lista vazia
-        return pedidos;
-    }
-
-    // Devolve os nomes dos pratos de um pedido, separados por vírgula (ex.: "Risoto, Pudim")
-    public String buscarPratosDoPedido(int pedidoId){
-        String pratos = "";
-
-        try (Connection conn = getConnection()) {
-
-            // PedidoPrato só guarda o id do prato, então juntamos com Prato para pegar o nome
-            String selectPratos = "SELECT Prato.nome FROM PedidoPrato " +
-                    "JOIN Prato ON Prato.id = PedidoPrato.prato_id " +
-                    "WHERE PedidoPrato.pedido_id = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(selectPratos)) {
-                stmt.setInt(1, pedidoId);
-                ResultSet rs = stmt.executeQuery();
-
-                while (rs.next()) {
-                    if (!pratos.isEmpty()) pratos += ", ";
-                    pratos += rs.getString("nome");
-                }
-            }
-
-        } catch (SQLException e) {
-            mostrarErro(e);
-        }
-        return pratos;
-    }
-
-    // ALTERAR STATUS (usado pelo cheff)
-    public boolean atualizarStatus(int id, String status){
-        try (Connection conn = getConnection()) {
-            System.out.println("--- ALTERANDO STATUS DO PEDIDO ---");
-
-            String updateStatus = "UPDATE Pedido SET status = ? WHERE id = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(updateStatus)) {
-                stmt.setString(1, status);
-                stmt.setInt(2, id);
-                return stmt.executeUpdate() > 0;
-            }
-
-        } catch (SQLException e) {
-            mostrarErro(e);
-            return false;
-        }
-    }
+    // usado para buscar o nome e o telefone do cliente de cada pedido
+    private ClienteDAO clienteDAO = new ClienteDAO();
 
     // CADASTRAR (o status começa como "Pendente" pelo banco)
     public boolean inserirPedido(Pedido pedido){
@@ -142,63 +74,108 @@ public class PedidoDAO extends BaseDAO {
         }
     }
 
-    // LISTAR OS PEDIDOS DE UM CLIENTE (usado na área do cliente)
+    // LISTAR OS PEDIDOS DE UM CLIENTE (área do cliente)
     public List<Pedido> listarPedidosDoCliente(String email){
-        List<Pedido> pedidos = new ArrayList<>();
-
         try (Connection conn = getConnection()) {
-            System.out.println("--- LISTANDO PEDIDOS DO CLIENTE ---");
 
             String selectPedidos = "SELECT * FROM Pedido WHERE cliente_email = ? ORDER BY data_hora";
             try (PreparedStatement stmt = conn.prepareStatement(selectPedidos)) {
                 stmt.setString(1, email);
+                return lerPedidos(stmt.executeQuery());
+            }
+
+        } catch (SQLException e) {
+            mostrarErro(e);
+        }
+        return new ArrayList<>();
+    }
+
+    // LISTAR PELO STATUS (área do cheff: "Pendente" e "Realizado")
+    public List<Pedido> listarPedidosPorStatus(String status){
+        try (Connection conn = getConnection()) {
+
+            String selectPedidos = "SELECT * FROM Pedido WHERE status = ? ORDER BY data_hora";
+            try (PreparedStatement stmt = conn.prepareStatement(selectPedidos)) {
+                stmt.setString(1, status);
+                return lerPedidos(stmt.executeQuery());
+            }
+
+        } catch (SQLException e) {
+            mostrarErro(e);
+        }
+        return new ArrayList<>();
+    }
+
+    // LISTAR OS PRÓXIMOS (área do cheff: confirmados, de hoje em diante, do mais perto para o mais longe)
+    public List<Pedido> listarProximosPedidos(){
+        try (Connection conn = getConnection()) {
+
+            String selectPedidos = "SELECT * FROM Pedido WHERE status = 'Confirmado' AND data_hora >= CURDATE() ORDER BY data_hora";
+            try (PreparedStatement stmt = conn.prepareStatement(selectPedidos)) {
+                return lerPedidos(stmt.executeQuery());
+            }
+
+        } catch (SQLException e) {
+            mostrarErro(e);
+        }
+        return new ArrayList<>();
+    }
+
+    // Lê cada linha do resultado, monta o Pedido e completa com os pratos e os dados do cliente
+    private List<Pedido> lerPedidos(ResultSet rs) throws SQLException {
+        List<Pedido> pedidos = new ArrayList<>();
+
+        while (rs.next()) {
+            Pedido pedido = new Pedido(rs.getInt("id"), rs.getString("cliente_email"),
+                    rs.getString("endereco"), rs.getInt("qnt_pessoas"), rs.getString("data_hora"),
+                    rs.getString("observacoes"), rs.getString("status"), rs.getString("imagem_cozinha"));
+
+            pedido.setPratos(buscarPratosDoPedido(pedido.getId()));
+
+            Cliente cliente = clienteDAO.buscarCliente(pedido.getClienteEmail());
+            pedido.setNomeCliente(cliente.getNome());
+            pedido.setTelefoneCliente(cliente.getTelefone());
+
+            pedidos.add(pedido);
+        }
+        return pedidos;
+    }
+
+    // Devolve os nomes dos pratos de um pedido, separados por vírgula (ex.: "Risoto, Pudim")
+    public String buscarPratosDoPedido(int pedidoId){
+        String pratos = "";
+
+        try (Connection conn = getConnection()) {
+
+            // PedidoPrato só guarda o id do prato, então juntamos com Prato para pegar o nome
+            String selectPratos = "SELECT Prato.nome FROM PedidoPrato " +
+                    "JOIN Prato ON Prato.id = PedidoPrato.prato_id " +
+                    "WHERE PedidoPrato.pedido_id = ?";
+            try (PreparedStatement stmt = conn.prepareStatement(selectPratos)) {
+                stmt.setInt(1, pedidoId);
                 ResultSet rs = stmt.executeQuery();
 
                 while (rs.next()) {
-                    Pedido pedido = new Pedido(rs.getInt("id"), rs.getString("cliente_email"),
-                            rs.getString("endereco"), rs.getInt("qnt_pessoas"), rs.getString("data_hora"),
-                            rs.getString("observacoes"), rs.getString("status"), rs.getString("imagem_cozinha"));
-
-                    pedido.setPratos(buscarPratosDoPedido(pedido.getId()));
-                    pedidos.add(pedido);
+                    if (!pratos.isEmpty()) pratos += ", ";
+                    pratos += rs.getString("nome");
                 }
             }
 
         } catch (SQLException e) {
             mostrarErro(e);
         }
-        return pedidos;
+        return pratos;
     }
 
-    // ALTERAR (endereço, pessoas, data e observações; foto e pratos não mudam)
-    public boolean atualizarPedido(Pedido pedido){
+    // ALTERAR STATUS (usado pelo cheff)
+    public boolean atualizarStatus(int id, String status){
         try (Connection conn = getConnection()) {
-            System.out.println("--- ALTERANDO PEDIDO ---");
+            System.out.println("--- ALTERANDO STATUS DO PEDIDO ---");
 
-            String updatePedido = "UPDATE Pedido SET endereco = ?, qnt_pessoas = ?, data_hora = ?, observacoes = ? WHERE id = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(updatePedido)) {
-                stmt.setString(1, pedido.getEndereco());
-                stmt.setInt(2, pedido.getQntPessoas());
-                stmt.setString(3, pedido.getDataHora());
-                stmt.setString(4, pedido.getObservacoes());
-                stmt.setInt(5, pedido.getId());
-                return stmt.executeUpdate() > 0;
-            }
-
-        } catch (SQLException e) {
-            mostrarErro(e);
-            return false;
-        }
-    }
-
-    // REMOVER (os pratos do pedido saem juntos pelo ON DELETE CASCADE)
-    public boolean removerPedido(int id){
-        try (Connection conn = getConnection()) {
-            System.out.println("--- REMOVENDO PEDIDO ---");
-
-            String deletePedido = "DELETE FROM Pedido WHERE id = ?";
-            try (PreparedStatement stmt = conn.prepareStatement(deletePedido)) {
-                stmt.setInt(1, id);
+            String updateStatus = "UPDATE Pedido SET status = ? WHERE id = ?";
+            try (PreparedStatement stmt = conn.prepareStatement(updateStatus)) {
+                stmt.setString(1, status);
+                stmt.setInt(2, id);
                 return stmt.executeUpdate() > 0;
             }
 

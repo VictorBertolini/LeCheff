@@ -51,6 +51,7 @@ public class ClienteServlet extends HttpServlet {
         } else if (clienteDAO.inserirCliente(cliente)) {
             // cadastrou: já deixa logado e vai para a área do cliente
             req.getSession().setAttribute("email", email);
+            req.getSession().setAttribute("tipo", "cliente");
             req.getRequestDispatcher("area_cliente").forward(req, resp);
 
         } else {

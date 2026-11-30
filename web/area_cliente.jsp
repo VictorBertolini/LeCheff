@@ -59,22 +59,15 @@
     </section>
 
     <h2 class="lecheff__h2">Seus Pedidos</h2>
-    <section class="lecheff__cards">
-        <% for (Pedido pedido : pedidos) { %>
-        <fieldset class="lecheff__fieldset">
-            <legend>Pedido Nº <%= pedido.getId() %></legend>
-            <a href="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>">
-                <img src="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>" class="lecheff__card-img">
-            </a>
-            <p><b>Data e hora:</b> <%= pedido.getDataHora() %></p>
-            <p><b>Pessoas:</b> <%= pedido.getQntPessoas() %></p>
-            <p><b>Endereço:</b> <%= pedido.getEndereco() %></p>
-            <p><b>Pratos:</b> <%= pedido.getPratos() %></p>
-            <p><b>Observações:</b> <%= pedido.getObservacoes() %></p>
-            <p><b>Status:</b> <%= pedido.getStatus() %></p>
-        </fieldset>
+        <section class="lecheff__cards">
+            <% for (Pedido pedido : pedidos) {
+                   request.setAttribute("pedido", pedido); %>
+                <jsp:include page="/components/cartao_pedido.jsp" />
+            <% } %>
+        </section>
+        <% if (pedidos.isEmpty()) { %>
+            <p class="lecheff__vazio">Você ainda não fez nenhum pedido.</p>
         <% } %>
-    </section>
 
     <jsp:include page="/components/footer.jsp" />
 
