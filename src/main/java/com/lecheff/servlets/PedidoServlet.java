@@ -44,19 +44,22 @@ public class PedidoServlet extends HttpServlet {
         // o pedido é de quem está logado
         String email = (String) req.getSession().getAttribute("email");
 
-        // salva a foto da cozinha em uploads/cozinhas
+        // o campo de data manda "2026-12-20T19:30"; o banco espera "2026-12-20 19:30"
+        String dataHora = req.getParameter("dataHora").replace("T", " ");
+
         UploadBeanSeguro upl = new UploadBeanSeguro();
         upl.setSubpasta("cozinhas");
 
         if (email == null) {
             mensagem = "Faça login novamente.";
 
+        } else if (pedidoDAO.existePedidoNoDia(dataHora)) {
+            mensagem = "Já existe um evento marcado neste dia. Escolha outra data.";
+
         } else if (!upl.doFilePost(req, getServletContext())) {
             mensagem = upl.getErro();
 
         } else {
-            // o campo de data manda "2026-12-20T19:30"; o banco espera "2026-12-20 19:30"
-            String dataHora = req.getParameter("dataHora").replace("T", " ");
             int qntPessoas = Integer.parseInt(req.getParameter("qntPessoas"));
 
             Pedido pedido = new Pedido(0, email, req.getParameter("endereco"), qntPessoas, dataHora,

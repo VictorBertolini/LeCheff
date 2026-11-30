@@ -90,6 +90,25 @@ public class PedidoDAO extends BaseDAO {
         return new ArrayList<>();
     }
 
+    public boolean existePedidoNoDia(String dataHora){
+        try (Connection conn = getConnection()) {
+
+            // DATE() pega só o dia, ignorando a hora
+            String selectDia = "SELECT COUNT(*) FROM Pedido WHERE DATE(data_hora) = DATE(?)";
+            try (PreparedStatement stmt = conn.prepareStatement(selectDia)) {
+                stmt.setString(1, dataHora);
+                ResultSet rs = stmt.executeQuery();
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+
+        } catch (SQLException e) {
+            mostrarErro(e);
+        }
+        return false;
+    }
+
     // LISTAR PELO STATUS (área do cheff: "Pendente" e "Realizado")
     public List<Pedido> listarPedidosPorStatus(String status){
         try (Connection conn = getConnection()) {

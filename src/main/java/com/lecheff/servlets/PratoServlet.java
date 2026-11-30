@@ -59,30 +59,12 @@ public class PratoServlet extends HttpServlet {
     }
 
     // CONSULTAR UM
+    // CONSULTAR UM (se não encontrar, o prato vai como null e a página avisa)
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String corpo;
-        try {
-            int id = Integer.parseInt(req.getParameter("id"));
-            Prato prato = pratoDAO.buscarPrato(id);
-
-            if (prato != null) {
-                String linkImagem = "arquivos?pasta=pratos&arquivo=" + prato.getImagem();
-                corpo = "  <h1>Prato encontrado</h1>\n" +
-                        "  <p>Id: " + prato.getId() + "</p>\n" +
-                        "  <p>Nome: " + prato.getNome() + "</p>\n" +
-                        "  <p>Descrição: " + prato.getDescricao() + "</p>\n" +
-                        "  <p>Categoria: " + prato.getCategoria() + "</p>\n" +
-                        "  <a href=\"" + linkImagem + "\"><img src=\"" + linkImagem + "\" width=\"200\"></a>\n" +
-                        "  <p>(clique na imagem para baixar)</p>\n";
-            } else {
-                corpo = "  <h1>Prato não encontrado.</h1>\n";
-            }
-        } catch (NumberFormatException e) {
-            corpo = "  <h1>Id inválido.</h1>\n";
-        }
-
-        enviarPagina(resp, "Consulta de Prato", corpo);
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        int id = Integer.parseInt(req.getParameter("id"));
+        req.setAttribute("prato", pratoDAO.buscarPrato(id));
+        req.getRequestDispatcher("consulta_prato.jsp").forward(req, resp);
     }
 
     // ALTERAR (a imagem não muda)

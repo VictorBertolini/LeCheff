@@ -31,7 +31,7 @@
             <legend>Fazer Pedido</legend>
             <form class="lecheff__form" action="pedidos" method="post" enctype="multipart/form-data">
                 <label for="dataHora">Data e hora do evento:</label>
-                <input type="datetime-local" name="dataHora" id="dataHora" required>
+                <input type="datetime-local" name="dataHora" id="dataHora" min="<%= java.time.LocalDate.now() %>T00:00" required>
 
                 <label for="qntPessoas">Quantidade de pessoas:</label>
                 <input type="number" name="qntPessoas" id="qntPessoas" min="1" placeholder="Informe a quantidade" required>
