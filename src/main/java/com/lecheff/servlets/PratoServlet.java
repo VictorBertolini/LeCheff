@@ -67,7 +67,7 @@ public class PratoServlet extends HttpServlet {
             Prato prato = pratoDAO.buscarPrato(id);
 
             if (prato != null) {
-                String linkImagem = "arquivos?pasta=pratos&arquivo=" + URLEncoder.encode(prato.getImagem(), "UTF-8");
+                String linkImagem = "arquivos?pasta=pratos&arquivo=" + prato.getImagem();
                 corpo = "  <h1>Prato encontrado</h1>\n" +
                         "  <p>Id: " + prato.getId() + "</p>\n" +
                         "  <p>Nome: " + prato.getNome() + "</p>\n" +

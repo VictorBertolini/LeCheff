@@ -64,8 +64,9 @@ public class UploadBeanSeguro {
                 return false;
             }
 
-            // prefixo aleatório para duas imagens com o mesmo nome não se sobrescreverem
-            String nome = UUID.randomUUID().toString().substring(0, 8) + "_" + nomeOriginal;
+            // nome aleatório + extensão original (ex.: "a1b2c3d4.png"): sem espaços nem acentos
+            String extensao = nomeOriginal.substring(nomeOriginal.lastIndexOf("."));
+            String nome = UUID.randomUUID().toString().substring(0, 8) + extensao;
             File destino = new File(getPasta(context, subpasta), nome);
 
             try (InputStream input = part.getInputStream()) {

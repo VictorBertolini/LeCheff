@@ -36,15 +36,14 @@ CREATE TABLE Cheff (
 
 CREATE TABLE Pedido (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    cliente_id INT NOT NULL,
-    endereco_id INT NOT NULL,
+    cliente_email VARCHAR(100) NOT NULL,
+    endereco VARCHAR(255) NOT NULL,
     qnt_pessoas INT NOT NULL,
-    observacoes TEXT,
     data_hora DATETIME NOT NULL,
+    observacoes TEXT,
     status VARCHAR(20) NOT NULL DEFAULT 'Pendente',
     imagem_cozinha VARCHAR(255) NOT NULL,
-    FOREIGN KEY (cliente_id) REFERENCES Cliente(id) ON DELETE CASCADE,
-    FOREIGN KEY (endereco_id) REFERENCES Endereco(id)
+    FOREIGN KEY (cliente_email) REFERENCES Cliente(email) ON DELETE CASCADE
 );
 
 CREATE TABLE PedidoPrato (

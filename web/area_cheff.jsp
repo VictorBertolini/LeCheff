@@ -104,8 +104,56 @@
         <% } %>
     </table>
 
-    <h2>Pedidos dos Clientes</h2>
-    <%-- entra no próximo commit --%>
+            <h2>Alterar Status do Pedido</h2>
+            <form id="alteraStatus" action="status" onsubmit="enviar('PUT', this); return false;" style="background-color: darkgrey; border: 2px solid black">
+                <label for="statusId">Nº do pedido:</label>
+                <input type="number" name="id" id="statusId" placeholder="Informe o número" required>
+                <br>
+                <label for="novoStatus">Novo status:</label>
+                <select id="novoStatus" name="status">
+                    <option value="Pendente">Pendente</option>
+                    <option value="Confirmado">Confirmado</option>
+                    <option value="Realizado">Realizado</option>
+                </select>
+                <br>
+                <button type="submit">Alterar Status</button>
+            </form>
+
+            <h2>Pedidos dos Clientes</h2>
+            <table class="lecheff__tabela">
+                <tr>
+                    <th>Nº</th>
+                    <th>Cliente</th>
+                    <th>Data e hora</th>
+                    <th>Pessoas</th>
+                    <th>Endereço</th>
+                    <th>Pratos</th>
+                    <th>Observações</th>
+                    <th>Cozinha</th>
+                    <th>Status</th>
+                </tr>
+
+                <%-- uma linha da tabela para cada pedido que o AreaCheffServlet mandou --%>
+                <% List<Pedido> pedidos = (List<Pedido>) request.getAttribute("pedidos");
+                   if (pedidos == null) pedidos = new java.util.ArrayList<>();
+                   for (Pedido pedido : pedidos) { %>
+                <tr>
+                    <td><%= pedido.getId() %></td>
+                    <td><%= pedido.getClienteEmail() %></td>
+                    <td><%= pedido.getDataHora() %></td>
+                    <td><%= pedido.getQntPessoas() %></td>
+                    <td><%= pedido.getEndereco() %></td>
+                    <td><%= pedido.getPratos() %></td>
+                    <td><%= pedido.getObservacoes() %></td>
+                    <td>
+                        <a href="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>">
+                            <img src="arquivos?pasta=cozinhas&arquivo=<%= pedido.getImagemCozinha() %>" width="100">
+                        </a>
+                    </td>
+                    <td><%= pedido.getStatus() %></td>
+                </tr>
+                <% } %>
+            </table>
 
     <jsp:include page="/components/footer.jsp" />
 
