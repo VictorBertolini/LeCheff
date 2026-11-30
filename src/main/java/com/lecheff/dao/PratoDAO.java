@@ -3,7 +3,6 @@ package com.lecheff.dao;
 import com.lecheff.models.Prato;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,8 +29,7 @@ public class PratoDAO extends BaseDAO {
             return true;
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
             return false;
         }
     }
@@ -55,8 +53,7 @@ public class PratoDAO extends BaseDAO {
             }
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
             return false;
         }
     }
@@ -78,8 +75,7 @@ public class PratoDAO extends BaseDAO {
             }
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
         }
         // não encontrou ou deu erro
         return null;
@@ -101,8 +97,7 @@ public class PratoDAO extends BaseDAO {
             }
 
         } catch (SQLException e) {
-            System.err.println("Erro ao conectar ou executar comandos no banco de dados: " + e.getMessage());
-            e.printStackTrace();
+            mostrarErro(e);
             return false;
         }
     }

@@ -45,7 +45,7 @@ public class LoginServlet extends HttpServlet {
         // começa como inválido: só muda se encontrar cheff ou cliente com a senha certa
         String resultado = "login_invalido";
 
-        Cheff cheff = cheffDAO.buscarChef(email);
+        Cheff cheff = cheffDAO.buscarCheff(email);
         Cliente cliente = clienteDAO.buscarCliente(email);
 
         // 1º - tenta como cheff
