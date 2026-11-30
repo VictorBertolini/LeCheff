@@ -31,6 +31,11 @@
                 <label for="telefone">Telefone:</label>
                 <input type="tel" name="telefone" id="telefone" placeholder="Informe o telefone" required>
 
+                <label>
+                    <input type="checkbox" name="termos" required>
+                    Li e aceito os termos de uso do Le Cheff
+                </label>
+
                 <button type="submit">Cadastrar</button>
             </form>
         </fieldset>

@@ -5,4 +5,5 @@
     <a href="cadastro.jsp"    class="lecheff__item-header">Cadastro</a>
     <a href="integrantes.jsp" class="lecheff__item-header">Integrantes</a>
     <a href="logout"          class="lecheff__item-header-sair">Sair</a>
+    <a href="contato.jsp"     class="lecheff__item-header">Contato</a>
 </header>
